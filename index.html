@@ -303,3 +303,1366 @@
       font-family: inherit;
       font-size: 13px;
       font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      text-decoration: none;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(90deg, var(--copper-dark), var(--copper-bright));
+      transition: width 0.45s ease;
+    }
+
+    .progress-fill.zen {
+      background: linear-gradient(90deg, #14B8A6, var(--zen));
+    }
+
+    .freshness-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .freshness-label { font-size: 15px; font-weight: 700; }
+    .freshness-pct { font-size: 22px; font-weight: 800; color: var(--copper); }
+    .freshness-meta {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .freshness-footer {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .freshness-tip { font-size: 13px; font-weight: 600; max-width: 165px; }
+    .btn-rebook-sm {
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      background: linear-gradient(135deg, var(--copper-bright), var(--copper));
+      color: #090A0D;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .shortcuts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .shortcut-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 14px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .shortcut-icon { color: var(--copper); display: flex; }
+
+    .package-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    .package-card.selected {
+      background: rgba(212, 154, 90, 0.1);
+      border-color: var(--copper);
+    }
+
+    .package-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .package-name {
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .badge-pop {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      background: rgba(212, 154, 90, 0.2);
+      color: var(--copper);
+    }
+
+    .badge-zen {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      background: var(--zen-soft);
+      color: var(--zen);
+    }
+
+    .package-price {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--copper);
+      text-align: right;
+    }
+
+    .package-duration {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .package-desc {
+      margin: 6px 0 0;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .days-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: none;
+    }
+
+    .day-pill {
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border-radius: var(--radius-md);
+      padding: 9px 12px;
+      min-width: 74px;
+      text-align: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      font-family: inherit;
+    }
+
+    .day-pill.selected {
+      background: var(--copper);
+      color: #090A0D;
+      border-color: var(--copper);
+      font-weight: 800;
+    }
+
+    .day-pill small { display: block; font-size: 10px; opacity: 0.8; }
+    .day-pill strong { display: block; font-size: 12px; margin-top: 2px; }
+
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .slot-btn {
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border-radius: var(--radius-sm);
+      padding: 9px 4px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .slot-btn.selected {
+      background: var(--copper);
+      color: #090A0D;
+      border-color: var(--copper);
+      font-weight: 800;
+    }
+
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      margin-bottom: 6px;
+      gap: 10px;
+    }
+
+    .summary-line span:first-child { color: var(--text-secondary); }
+    .summary-line strong { text-align: right; }
+
+    .action-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-top: 12px;
+    }
+
+    .quick-contact-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .voucher-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .voucher-code-badge {
+      border: 1px dashed var(--border-copper);
+      background: rgba(212, 154, 90, 0.12);
+      color: var(--copper-bright);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .mission-item { margin-bottom: 14px; }
+    .mission-item:last-child { margin-bottom: 0; }
+    .mission-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+
+    .sub-card { margin-bottom: 14px; }
+    .sub-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .sub-price {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--copper);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .sub-price small {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .benefit-list {
+      list-style: none;
+      padding: 0;
+      margin: 12px 0 14px;
+      font-size: 12px;
+    }
+
+    .benefit-list li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 7px;
+      color: #D1D5DB;
+    }
+
+    .benefit-list li span.check { color: var(--zen); font-weight: 800; }
+
+    .bz-pass-card {
+      background:
+        radial-gradient(circle at 88% 15%, rgba(212, 154, 90, 0.25), transparent 50%),
+        radial-gradient(circle at 14% 88%, rgba(45, 212, 191, 0.14), transparent 52%),
+        linear-gradient(135deg, #181C26 0%, #0E1016 55%, #1A1613 100%);
+      border: 1px solid var(--border-copper);
+      border-radius: var(--radius-xl);
+      padding: 18px;
+      cursor: pointer;
+    }
+
+    .pass-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .pass-tier {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 4px 9px;
+      border-radius: var(--radius-sm);
+      background: rgba(212, 154, 90, 0.16);
+      border: 1px solid var(--border-copper);
+      color: var(--copper);
+    }
+
+    .pass-serial {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      margin-bottom: 16px;
+      word-break: break-all;
+    }
+
+    .pass-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+    }
+
+    .qr-box {
+      width: 54px;
+      height: 54px;
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      text-align: center;
+      margin: 16px 0;
+    }
+
+    .stat-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 6px;
+    }
+
+    .stat-val { font-size: 19px; font-weight: 800; }
+    .stat-val.gold { color: var(--copper); }
+    .stat-lbl { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+
+    .history-row {
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .history-row:last-child { border-bottom: none; }
+
+    .admin-box {
+      background: linear-gradient(155deg, rgba(45, 212, 191, 0.11), rgba(17, 19, 24, 0.96));
+      border: 1px solid rgba(45, 212, 191, 0.38);
+      border-radius: var(--radius-xl);
+      padding: 16px;
+      margin-top: 16px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 406px;
+      background: rgba(18, 20, 26, 0.94);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-pill);
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      z-index: 35;
+    }
+
+    @media (min-width: 480px) {
+      .bottom-nav { bottom: 24px; }
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      border-radius: var(--radius-pill);
+      padding: 8px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      background: linear-gradient(135deg, var(--copper-bright), var(--copper));
+      color: #090A0D;
+      font-weight: 800;
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 5, 7, 0.84);
+      backdrop-filter: blur(8px);
+      z-index: 60;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 390px;
+      max-height: 86dvh;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-copper);
+      border-radius: var(--radius-xl);
+      padding: 20px;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-title { margin: 0; font-size: 18px; font-weight: 800; }
+
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-primary);
+      font-size: 15px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .toast-box {
+      position: fixed;
+      top: 68px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1A1E28;
+      border: 1px solid var(--border-copper);
+      color: var(--text-primary);
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 80;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .toast-box.show { display: flex; }
+  </style>
+</head>
+<body>
+  <div class="phone-viewport" id="app-root">
+    <header class="app-header">
+      <div class="brand-block">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 32 32" fill="none">
+            <path d="M5 27L26 6" stroke="#D49A5A" stroke-width="1.9" stroke-linecap="round"/>
+            <path d="M27 27L6 6" stroke="#D49A5A" stroke-width="1.9" stroke-linecap="round"/>
+            <path d="M16 7C11.5 7 8.5 10.1 8.5 14.2C8.5 16.8 9.8 18.8 11.5 19.9V23.2C11.5 23.9 12.1 24.5 12.8 24.5H19.2C19.9 24.5 20.5 23.9 20.5 23.2V19.9C22.2 18.8 23.5 16.8 23.5 14.2C23.5 10.1 20.5 7 16 7Z" fill="#0F1117" stroke="#F4F5F7" stroke-width="1.6"/>
+            <circle cx="13.2" cy="14.5" r="1.4" fill="#D49A5A"/>
+            <circle cx="18.8" cy="14.5" r="1.4" fill="#D49A5A"/>
+          </svg>
+        </div>
+        <div class="brand-title-wrap">
+          <span class="brand-name">BARBER<span class="accent">ZEN</span></span>
+          <span class="status-pill">
+            <span class="status-dot"></span>
+            <span id="header-status-text">Str. Silvia 9 • Supabase</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="auth-header-btn" class="pill-btn copper" onclick="openAuthModal()">Cont</button>
+      </div>
+    </header>
+
+    <div id="toast-box" class="toast-box" role="status" aria-live="polite">
+      <span class="status-dot"></span>
+      <span id="toast-message">Notificare</span>
+    </div>
+
+    <!-- TAB 1: ACASĂ -->
+    <main id="tab-home" class="tab-panel active">
+      <div>
+        <h1 class="page-heading">Salut, <span id="home-first-name">Client</span></h1>
+        <p class="page-subtitle">Programare fără așteptare • Strada Silvia nr. 9, București</p>
+      </div>
+
+      <div id="guest-auth-card" class="card-copper section-gap">
+        <span class="section-tag">Cont &amp; Sincronizare Cloud</span>
+        <h2 style="margin:6px 0 6px; font-size:18px; font-weight:800;">Autentifică-te sau creează un cont nou</h2>
+        <p style="margin:0 0 12px; font-size:12px; color:var(--text-secondary);">
+          Intră cu contul tău din Supabase sau fă-ți cont nou pentru a-ți salva vizitele, punctele și abonamentul.
+        </p>
+        <button class="btn-primary" onclick="openAuthModal()">Logare / Creare cont</button>
+      </div>
+
+      <div class="card-copper section-gap">
+        <div class="freshness-top">
+          <span class="freshness-label">Ciclul tău de tuns • Prospețime</span>
+          <span id="home-freshness-pct" class="freshness-pct">100%</span>
+        </div>
+        <div class="progress-track">
+          <div id="home-freshness-bar" class="progress-fill" style="width: 100%;"></div>
+        </div>
+        <p id="home-freshness-meta" class="freshness-meta">
+          0 zile de la ultima vizită • Recomandat la 2–3 săptămâni
+        </p>
+        <div class="freshness-footer">
+          <p id="home-freshness-tip" class="freshness-tip">E momentul bun pentru un fade curat.</p>
+          <button class="btn-rebook-sm" onclick="switchTab('booking')">Programează →</button>
+        </div>
+      </div>
+
+      <div class="section-gap">
+        <div class="section-title">
+          <span>Scurtături rapide</span>
+          <span class="section-tag">Acces direct</span>
+        </div>
+        <div class="shortcuts-grid">
+          <button class="shortcut-btn" onclick="switchTab('booking')">
+            <span class="shortcut-icon">📅</span>
+            <span>Programare</span>
+          </button>
+          <button class="shortcut-btn" onclick="openQrModal()">
+            <span class="shortcut-icon">🪪</span>
+            <span>BarberZen Pass</span>
+          </button>
+          <button class="shortcut-btn" onclick="switchTab('subscriptions')">
+            <span class="shortcut-icon">⭐</span>
+            <span>Abonamente</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="card section-gap">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+          <div>
+            <span class="section-tag" style="color:var(--zen);">Club BarberZen</span>
+            <h2 style="margin:4px 0 4px; font-size:17px; font-weight:800;">Puncte &amp; Abonament</h2>
+            <p id="home-sub-summary" style="margin:0; font-size:12px; color:var(--text-secondary);">
+              Fără abonament activ
+            </p>
+          </div>
+          <div style="text-align:right;">
+            <div id="home-points-val" style="font-size:20px; font-weight:800; color:var(--copper);">0</div>
+            <div style="font-size:11px; color:var(--text-secondary);">puncte</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card section-gap">
+        <div class="section-title" style="margin-bottom:8px;">
+          <span>Program de lucru</span>
+          <span class="section-tag" style="color:var(--zen);">Str. Silvia nr. 9</span>
+        </div>
+        <div id="home-schedule-list" style="font-size:12px; color:#D1D5DB;"></div>
+        <p id="home-schedule-note" class="schedule-note"></p>
+      </div>
+    </main>
+
+    <!-- TAB 2: PROGRAMEAZĂ-TE -->
+    <main id="tab-booking" class="tab-panel">
+      <div>
+        <h1 class="page-heading">Programează-te</h1>
+        <p class="page-subtitle">Alege pachetul, ziua, ora și finalizează în TidyCal.</p>
+      </div>
+
+      <div class="section-gap">
+        <div class="section-title">
+          <span>1. Alege pachetul</span>
+          <span class="section-tag">4 opțiuni</span>
+        </div>
+        <div id="booking-packages-list"></div>
+      </div>
+
+      <div class="section-gap">
+        <div class="section-title">
+          <span>2. Alege ziua și ora</span>
+          <span id="booking-selected-day-label" class="section-tag">Mâine</span>
+        </div>
+        <div id="booking-days-strip" class="days-strip"></div>
+        <div id="booking-slots-grid" class="slots-grid"></div>
+      </div>
+
+      <div class="card-copper section-gap">
+        <div class="summary-line">
+          <span>Pachet selectat:</span>
+          <strong id="sum-package-text">Modern (50 lei • 30 min)</strong>
+        </div>
+        <div class="summary-line">
+          <span>Programare aleasă:</span>
+          <strong id="sum-datetime-text">Mâine, ora 15:00</strong>
+        </div>
+        <div class="summary-line">
+          <span>Locație:</span>
+          <strong id="sum-location-text">Strada Silvia nr. 9, Sector 2, București</strong>
+        </div>
+
+        <div class="action-stack">
+          <a id="tidycal-direct-link" href="https://tidycal.com/barberzenoficial/30" target="_blank" rel="noopener noreferrer" class="btn-primary">
+            Deschide calendarul TidyCal ↗
+          </a>
+          <div class="quick-contact-row">
+            <a id="booking-call-link" href="tel:+40728510009" class="btn-secondary">Sună (0728 510 009)</a>
+            <a id="booking-wa-link" href="https://wa.me/40728510009" target="_blank" rel="noopener noreferrer" class="btn-secondary">WhatsApp</a>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- TAB 3: VOUCHERE -->
+    <main id="tab-vouchers" class="tab-panel">
+      <div>
+        <h1 class="page-heading">Vouchere &amp; Misiuni</h1>
+        <p class="page-subtitle">Codurile și misiunile tale salvate în Supabase.</p>
+      </div>
+
+      <div class="section-gap">
+        <div class="section-title">
+          <span>Vouchere disponibile</span>
+          <span class="section-tag">Apasă pe cod</span>
+        </div>
+        <div id="vouchers-available-list"></div>
+      </div>
+
+      <div class="card section-gap">
+        <div class="section-title" style="margin-bottom:14px;">
+          <span>Misiuni Club BarberZen</span>
+          <span class="section-tag" style="color:var(--zen);">Progres</span>
+        </div>
+        <div id="missions-container"></div>
+      </div>
+    </main>
+
+    <!-- TAB 4: ABONAMENTE -->
+    <main id="tab-subscriptions" class="tab-panel">
+      <div>
+        <h1 class="page-heading">Abonamente</h1>
+        <p class="page-subtitle">Valabile la Strada Silvia nr. 9 • Activate de Admin.</p>
+      </div>
+      <div class="section-gap" id="subscriptions-list"></div>
+    </main>
+
+    <!-- TAB 5: PROFIL & ADMIN -->
+    <main id="tab-profile" class="tab-panel">
+      <div>
+        <h1 class="page-heading">Profil</h1>
+        <p class="page-subtitle">Cardul tău digital BarberZen Pass și istoricul vizitelor.</p>
+      </div>
+
+      <div class="bz-pass-card section-gap" onclick="openQrModal()">
+        <div class="pass-top">
+          <div>
+            <div style="font-size:11px; font-weight:800; letter-spacing:0.16em; color:var(--copper);">BARBERZEN PASS</div>
+            <div style="font-size:11px; color:var(--text-secondary);">Atinge pentru token QR</div>
+          </div>
+          <span id="pass-role-badge" class="pass-tier">CLIENT</span>
+        </div>
+        <div id="pass-token-text" class="pass-serial">Autentifică-te pentru token QR</div>
+        <div class="pass-bottom">
+          <div>
+            <div id="profile-holder-name" style="font-size:15px; font-weight:800;">Vizitator</div>
+            <div id="profile-sub-status" style="font-size:11px; color:var(--zen); margin-top:2px;">Fără abonament activ</div>
+          </div>
+          <div class="qr-box">
+            <svg viewBox="0 0 36 36" width="100%" height="100%" fill="#0A0B0E">
+              <path d="M2 2h10v10H2V2zm2 2v6h6V4H4zm2 2h2v2H6V6zm18-4h10v10H24V2zm2 2v6h6V4h-6zm2 2h2v2h-2V6zM2 24h10v10H2V24zm2 2v6h6v-6H4zm2 2h2v2H6v-2zm10-24h2v4h-2V4zm4 2h2v4h-2V6zm-4 6h4v2h-4v-2zm-2 4h6v2h-6v-2zm8-2h4v4h-4v-4zm6 2h4v2h-4v-2zM2 16h6v2H2v-2zm8 2h4v4h-4v-4zm6 4h4v4h-4v-4zm6-2h4v2h-4v-2zm6 2h6v4h-6v-4zm-12 6h4v6h-4v-6zm6 2h6v4h-6v-4z"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div id="stat-visits" class="stat-val">0</div>
+          <div class="stat-lbl">vizite</div>
+        </div>
+        <div class="stat-box">
+          <div id="stat-points" class="stat-val gold">0</div>
+          <div class="stat-lbl">puncte</div>
+        </div>
+        <div class="stat-box">
+          <div id="stat-sub-days" class="stat-val">-</div>
+          <div class="stat-lbl">abonament</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title" style="margin-bottom:6px;">
+          <span>Istoric vizite</span>
+          <span class="section-tag">Supabase</span>
+        </div>
+        <div id="profile-history-list">
+          <div style="font-size:12px; color:var(--text-secondary);">Nu există vizite afișate încă.</div>
+        </div>
+      </div>
+
+      <!-- PANOU ADMIN (vizibil doar dacă profilul logat are role = 'admin') -->
+      <section id="admin-section" class="admin-box" style="display:none;">
+        <span class="section-tag" style="color:var(--zen);">Panou Administrator BarberZen</span>
+        <h2 style="margin:6px 0 12px; font-size:18px; font-weight:800;">Gestionare Clienți &amp; Abonamente</h2>
+
+        <button class="btn-secondary" style="margin-bottom:10px;" onclick="loadAdminClients()">Reîncarcă lista de clienți</button>
+
+        <select id="admin-client-select" class="select-field" onchange="onAdminClientChange()">
+          <option value="">Selectează un client...</option>
+        </select>
+
+        <div id="admin-selected-info" style="font-size:12px; color:var(--text-secondary); margin-bottom:12px;">
+          Selectează un client pentru a-i marca o vizită sau a-i modifica abonamentul.
+        </div>
+
+        <select id="admin-service-select" class="select-field">
+          <option value="Basic|35">Basic — 35 lei (20 min)</option>
+          <option value="Modern|50" selected>Modern — 50 lei (30 min)</option>
+          <option value="Premium|75">Premium — 75 lei (40 min)</option>
+          <option value="Ultimate|100">Ultimate — 100 lei (50 min)</option>
+        </select>
+
+        <button class="btn-zen" style="margin-bottom:14px;" onclick="adminMarkVisitRpc()">
+          Marchează vizită + puncte (RPC)
+        </button>
+
+        <select id="admin-sub-select" class="select-field">
+          <option value="Abonament Lunar Modern (4x Modern)|160|30">Abonament Lunar Modern — 4x Modern (160 lei / 30 zile)</option>
+          <option value="Abonament Zen 6 Luni (24 ședințe)|2100|180">Abonament Zen 6 Luni — 24 ședințe (2100 lei / 180 zile)</option>
+          <option value="NONE|0|0">Dezactivează abonamentul activ</option>
+        </select>
+
+        <button class="btn-primary" onclick="adminSetSubscriptionRpc()">
+          Actualizează abonamentul clientului
+        </button>
+      </section>
+
+      <div class="action-stack section-gap">
+        <button id="profile-auth-action" class="btn-secondary" onclick="openAuthModal()">Autentificare / Schimbă cont</button>
+      </div>
+    </main>
+
+    <!-- NAVIGAȚIE JOS -->
+    <nav class="bottom-nav" aria-label="Navigare principală">
+      <button class="nav-item active" data-tab="home" onclick="switchTab('home')">
+        <span>Acasă</span>
+      </button>
+      <button class="nav-item" data-tab="booking" onclick="switchTab('booking')">
+        <span>Programează</span>
+      </button>
+      <button class="nav-item" data-tab="vouchers" onclick="switchTab('vouchers')">
+        <span>Vouchere</span>
+      </button>
+      <button class="nav-item" data-tab="subscriptions" onclick="switchTab('subscriptions')">
+        <span>Abonamente</span>
+      </button>
+      <button class="nav-item" data-tab="profile" onclick="switchTab('profile')">
+        <span>Profil</span>
+      </button>
+    </nav>
+
+    <!-- MODAL AUTENTIFICARE / ÎNREGISTRARE -->
+    <div id="auth-modal" class="modal-overlay" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3 id="auth-modal-title" class="modal-title">Autentificare BarberZen</h3>
+          <button class="close-btn" onclick="closeModal('auth-modal')">✕</button>
+        </div>
+
+        <div id="auth-logged-in-box" style="display:none; margin-bottom:14px;">
+          <p style="margin:0 0 10px; font-size:12px; color:var(--zen);">
+            Ești logat ca: <strong id="auth-current-email"></strong>
+          </p>
+          <button class="btn-secondary" onclick="signOutSupabase()">Deconectare</button>
+        </div>
+
+        <div id="auth-form-box">
+          <input id="auth-fullname" type="text" class="input-field" placeholder="Nume complet (la cont nou)" style="display:none;" />
+          <input id="auth-phone" type="tel" class="input-field" placeholder="Telefon (opțional, la cont nou)" style="display:none;" />
+          <input id="auth-email" type="email" class="input-field" placeholder="Email" />
+          <input id="auth-password" type="password" class="input-field" placeholder="Parolă" />
+
+          <button id="auth-submit-btn" class="btn-primary" onclick="submitAuthForm()">Intră în cont</button>
+          <button id="auth-toggle-mode-btn" class="btn-secondary" style="margin-top:8px;" onclick="toggleAuthMode()">
+            Nu ai cont? Creează cont nou
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL QR MĂRIT -->
+    <div id="qr-modal" class="modal-overlay" role="dialog" aria-modal="true">
+      <div class="modal-card" style="text-align:center;">
+        <div class="modal-head" style="text-align:left;">
+          <h3 class="modal-title">BarberZen Pass • QR Token</h3>
+          <button class="close-btn" onclick="closeModal('qr-modal')">✕</button>
+        </div>
+        <div class="qr-box" style="width:168px; height:168px; margin:8px auto 12px; padding:12px; border-radius:20px;">
+          <svg viewBox="0 0 36 36" width="100%" height="100%" fill="#0A0B0E">
+            <path d="M2 2h10v10H2V2zm2 2v6h6V4H4zm2 2h2v2H6V6zm18-4h10v10H24V2zm2 2v6h6V4h-6zm2 2h2v2h-2V6zM2 24h10v10H2V24zm2 2v6h6v-6H4zm2 2h2v2H6v-2zm10-24h2v4h-2V4zm4 2h2v4h-2V6zm-4 6h4v2h-4v-2zm-2 4h6v2h-6v-2zm8-2h4v4h-4v-4zm6 2h4v2h-4v-2zM2 16h6v2H2v-2zm8 2h4v4h-4v-4zm6 4h4v4h-4v-4zm6-2h4v2h-4v-2zm6 2h6v4h-6v-4zm-12 6h4v6h-4v-6zm6 2h6v4h-6v-4z"/>
+          </svg>
+        </div>
+        <div id="modal-qr-token" style="font-family:var(--font-mono); font-size:12px; color:var(--copper); word-break:break-all; margin-bottom:14px;">
+          Autentifică-te pentru a vedea tokenul QR
+        </div>
+        <button class="btn-primary" onclick="closeModal('qr-modal')">Închide</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://vietdqcdjvkzuvzgzulw.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_ao60EdgD6Y9GmuRYHow1uA_Crd1q72V";
+
+    const sb = window.supabase
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    const SALON = {
+      address: "Strada Silvia nr. 9, Sector 2, București",
+      phoneDisplay: "0728 510 009",
+      phoneHref: "tel:+40728510009",
+      whatsappNumber: "40728510009",
+      workingHours: [
+        { days: "Miercuri – Sâmbătă", hours: "10:00 – 21:00", open: true },
+        { days: "Duminică", hours: "10:00 – 18:00", open: true },
+        { days: "Luni – Marți", hours: "Închis", open: false }
+      ],
+      note: "Program: Mie–Sâm 10:00–21:00, Dum 10:00–18:00 (Lun–Mar închis)."
+    };
+
+    const PACKAGES = [
+      { id: "basic", name: "Basic", price: 35, duration: "20 min", url: "https://tidycal.com/barberzenoficial/20", desc: "Tuns clasic din mașină sau foarfecă și contur perciuni și ceafă." },
+      { id: "modern", name: "Modern", price: 50, duration: "30 min", badge: "Popular", url: "https://tidycal.com/barberzenoficial/30", desc: "Skin Fade, Taper Fade sau Crop texturat, finisaj cu shaver și contur brici." },
+      { id: "premium", name: "Premium", price: 75, duration: "40 min", url: "https://tidycal.com/barberzenoficial/40", desc: "Orice stil de tuns din pachetul Modern, spălat și masaj relaxant, styling profesional și aftershave." },
+      { id: "ultimate", name: "Ultimate", price: 100, duration: "50 min", url: "https://tidycal.com/barberzenoficial/50", desc: "Tuns personalizat, spălat și masaj relaxant, îngrijirea completă a bărbii și styling final." }
+    ];
+
+    const SUBSCRIPTIONS = [
+      {
+        id: "lunar-modern",
+        title: "Abonament Lunar Modern",
+        price: "160 lei",
+        period: "/ lună",
+        badge: "4x Modern",
+        benefits: [
+          "4 ședințe din pachetul Modern incluse pe lună",
+          "Programare prioritară la Strada Silvia nr. 9",
+          "Valabil Miercuri – Duminică"
+        ]
+      },
+      {
+        id: "zen-6-luni",
+        title: "Abonament Zen 6 Luni",
+        price: "2100 lei",
+        period: "/ 6 luni",
+        badge: "24 ședințe",
+        benefits: [
+          "24 ședințe incluse pe durata a 6 luni",
+          "Ideal pentru întreținere constantă la salon",
+          "Se activează din panoul Admin pe contul tău"
+        ]
+      }
+    ];
+
+    const TIME_SLOTS = ["10:00", "11:30", "13:00", "15:00", "16:30", "18:00", "19:30"];
+
+    const state = {
+      session: null,
+      profile: null,
+      visits: [],
+      missions: [],
+      vouchers: [],
+      adminClients: [],
+      selectedPackageId: "modern",
+      selectedDayIndex: 1,
+      selectedTimeSlot: "15:00",
+      isSignupMode: false
+    };
+
+    function getUpcomingDays() {
+      const dayNames = ["Dum", "Lun", "Mar", "Mie", "Joi", "Vin", "Sâm"];
+      const monthNames = ["ian", "feb", "mar", "apr", "mai", "iun", "iul", "aug", "sept", "oct", "nov", "dec"];
+      const list = [];
+      const now = new Date();
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(now);
+        d.setDate(now.getDate() + i);
+        list.push({
+          index: i,
+          topLabel: i === 0 ? "Azi" : (i === 1 ? "Mâine" : dayNames[d.getDay()]),
+          dateLabel: `${d.getDate()} ${monthNames[d.getMonth()]}`
+        });
+      }
+      return list;
+    }
+
+    const UPCOMING_DAYS = getUpcomingDays();
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `tab-${tabName}`));
+      document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.getAttribute("data-tab") === tabName));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast-box");
+      document.getElementById("toast-message").textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window.__bzToast);
+      window.__bzToast = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function openAuthModal() {
+      const loggedBox = document.getElementById("auth-logged-in-box");
+      if (state.session && state.session.user) {
+        loggedBox.style.display = "block";
+        document.getElementById("auth-current-email").textContent = state.session.user.email || "";
+      } else {
+        loggedBox.style.display = "none";
+      }
+      openModal("auth-modal");
+    }
+
+    function toggleAuthMode() {
+      state.isSignupMode = !state.isSignupMode;
+      document.getElementById("auth-modal-title").textContent = state.isSignupMode ? "Creare Cont Nou" : "Autentificare BarberZen";
+      document.getElementById("auth-fullname").style.display = state.isSignupMode ? "block" : "none";
+      document.getElementById("auth-phone").style.display = state.isSignupMode ? "block" : "none";
+      document.getElementById("auth-submit-btn").textContent = state.isSignupMode ? "Creează cont" : "Intră în cont";
+      document.getElementById("auth-toggle-mode-btn").textContent = state.isSignupMode
+        ? "Ai deja cont? Autentifică-te"
+        : "Nu ai cont? Creează cont nou";
+    }
+
+    async function submitAuthForm() {
+      if (!sb) return showToast("SDK Supabase nu s-a încărcat.");
+      const email = document.getElementById("auth-email").value.trim();
+      const password = document.getElementById("auth-password").value;
+      if (!email || !password) return showToast("Completează emailul și parola.");
+
+      if (state.isSignupMode) {
+        const fullName = document.getElementById("auth-fullname").value.trim() || "Client";
+        const phone = document.getElementById("auth-phone").value.trim();
+        const { data, error } = await sb.auth.signUp({
+          email,
+          password,
+          options: { data: { full_name: fullName, phone } }
+        });
+        if (error) return showToast(error.message);
+        closeModal("auth-modal");
+        if (data.session) {
+          showToast("Cont creat și autentificat!");
+        } else {
+          showToast("Cont creat! Verifică emailul dacă este activată confirmarea.");
+        }
+      } else {
+        const { error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) return showToast(error.message);
+        closeModal("auth-modal");
+        showToast("Autentificare reușită!");
+      }
+    }
+
+    async function signOutSupabase() {
+      if (!sb) return;
+      await sb.auth.signOut();
+      closeModal("auth-modal");
+      showToast("Te-ai deconectat.");
+    }
+
+    async function loadUserData() {
+      if (!sb || !state.session || !state.session.user) {
+        state.profile = null;
+        state.visits = [];
+        state.missions = [];
+        state.vouchers = [];
+        renderAll();
+        return;
+      }
+
+      const uid = state.session.user.id;
+      const [profRes, visitsRes, missionsRes, vouchersRes] = await Promise.all([
+        sb.from("profiles").select("*").eq("id", uid).single(),
+        sb.from("visits").select("*").eq("client_id", uid).order("created_at", { ascending: false }).limit(15),
+        sb.from("missions").select("*").eq("client_id", uid).order("id", { ascending: true }),
+        sb.from("vouchers").select("*").eq("client_id", uid).order("created_at", { ascending: false })
+      ]);
+
+      if (!profRes.error) state.profile = profRes.data;
+      if (!visitsRes.error) state.visits = visitsRes.data || [];
+      if (!missionsRes.error) state.missions = missionsRes.data || [];
+      if (!vouchersRes.error) state.vouchers = vouchersRes.data || [];
+
+      if (state.profile && state.profile.role === "admin") {
+        await loadAdminClients();
+      }
+      renderAll();
+    }
+
+    async function loadAdminClients() {
+      if (!sb || !state.profile || state.profile.role !== "admin") return;
+      const { data, error } = await sb
+        .from("profiles")
+        .select("id, full_name, phone, role, qr_token, points, visits, active_subscription, subscription_until")
+        .order("created_at", { ascending: false });
+
+      if (error) return showToast(error.message);
+      state.adminClients = data || [];
+      const sel = document.getElementById("admin-client-select");
+      const currentVal = sel.value;
+      sel.innerHTML = `<option value="">Selectează un client...</option>` + state.adminClients.map(c =>
+        `<option value="${c.id}">${c.full_name || "Client"} • ${c.visits || 0} vizite • ${c.points || 0} pct</option>`
+      ).join("");
+      if (currentVal && state.adminClients.some(c => c.id === currentVal)) {
+        sel.value = currentVal;
+      } else if (state.adminClients.length) {
+        sel.value = state.adminClients[0].id;
+      }
+      onAdminClientChange();
+    }
+
+    function onAdminClientChange() {
+      const id = document.getElementById("admin-client-select").value;
+      const c = state.adminClients.find(x => x.id === id);
+      const info = document.getElementById("admin-selected-info");
+      if (!c) {
+        info.textContent = "Selectează un client pentru a-i marca o vizită sau a-i modifica abonamentul.";
+        return;
+      }
+      const subText = c.active_subscription ? c.active_subscription : "Fără abonament activ";
+      info.innerHTML = `Token QR: <strong>${c.qr_token}</strong><br/>Abonament: <strong>${subText}</strong>`;
+    }
+
+    async function adminMarkVisitRpc() {
+      const clientId = document.getElementById("admin-client-select").value;
+      const c = state.adminClients.find(x => x.id === clientId);
+      if (!c || !c.qr_token) return showToast("Selectează un client valid.");
+
+      const [serviceName, priceStr] = document.getElementById("admin-service-select").value.split("|");
+      const price = parseInt(priceStr, 10) || 0;
+
+      const { error } = await sb.rpc("admin_mark_visit", {
+        p_token: c.qr_token,
+        p_service: serviceName,
+        p_price: price
+      });
+
+      if (error) return showToast(error.message);
+      showToast(`Vizită ${serviceName} marcată (+${price} pct)!`);
+      await loadUserData();
+    }
+
+    async function adminSetSubscriptionRpc() {
+      const clientId = document.getElementById("admin-client-select").value;
+      if (!clientId) return showToast("Selectează un client.");
+
+      const [subName, , daysStr] = document.getElementById("admin-sub-select").value.split("|");
+      const isNone = subName === "NONE";
+      const days = parseInt(daysStr, 10) || 30;
+
+      const { error } = await sb.rpc("admin_set_subscription", {
+        p_client_id: clientId,
+        p_subscription: isNone ? null : subName,
+        p_days: isNone ? 0 : days
+      });
+
+      if (error) return showToast(error.message);
+      showToast(isNone ? "Abonament dezactivat." : "Abonament activat!");
+      await loadUserData();
+    }
+
+    function renderHome() {
+      const p = state.profile;
+      const isLogged = !!(state.session && state.session.user);
+      document.getElementById("auth-header-btn").textContent = isLogged ? "Cont ✓" : "Cont";
+      document.getElementById("guest-auth-card").style.display = isLogged ? "none" : "block";
+
+      const firstName = (p && p.full_name) ? p.full_name.split(" ")[0] : (isLogged ? "Membru" : "Client");
+      document.getElementById("home-first-name").textContent = firstName;
+      document.getElementById("home-points-val").textContent = p ? (p.points || 0) : 0;
+      document.getElementById("home-sub-summary").textContent = (p && p.active_subscription)
+        ? `Activ: ${p.active_subscription}`
+        : "Fără abonament activ";
+
+      let daysSince = 0;
+      if (p && p.last_visit) {
+        daysSince = Math.max(0, Math.floor((Date.now() - new Date(p.last_visit).getTime()) / 86400000));
+      }
+      const freshPct = Math.max(10, Math.min(100, Math.round(100 - (daysSince / 28) * 90)));
+      document.getElementById("home-freshness-pct").textContent = `${freshPct}%`;
+      document.getElementById("home-freshness-bar").style.width = `${freshPct}%`;
+      document.getElementById("home-freshness-meta").textContent =
+        `${daysSince} zile de la ultima vizită • Recomandat la 2–3 săptămâni`;
+
+      document.getElementById("home-schedule-list").innerHTML = SALON.workingHours.map(w => `
+        <div class="history-row" style="padding:7px 0;">
+          <span>${w.days}</span>
+          <strong style="color:${w.open ? "var(--text-primary)" : "var(--text-muted)"};">${w.hours}</strong>
+        </div>
+      `).join("");
+      document.getElementById("home-schedule-note").textContent = SALON.note;
+    }
+
+    function renderBooking() {
+      const pkgList = document.getElementById("booking-packages-list");
+      pkgList.innerHTML = PACKAGES.map(pkg => {
+        const sel = pkg.id === state.selectedPackageId;
+        const badge = pkg.badge ? `<span class="badge-pop">${pkg.badge}</span>` : "";
+        return `
+          <div class="package-card ${sel ? "selected" : ""}" onclick="selectPackage('${pkg.id}')">
+            <div class="package-row">
+              <div class="package-name"><span>${pkg.name}</span>${badge}</div>
+              <div class="package-price">${pkg.price} lei<span class="package-duration">${pkg.duration}</span></div>
+            </div>
+            <p class="package-desc">${pkg.desc}</p>
+          </div>
+        `;
+      }).join("");
+
+      const activeDay = UPCOMING_DAYS[state.selectedDayIndex] || UPCOMING_DAYS[0];
+      document.getElementById("booking-selected-day-label").textContent = activeDay.topLabel;
+
+      document.getElementById("booking-days-strip").innerHTML = UPCOMING_DAYS.map(d => `
+        <button class="day-pill ${d.index === state.selectedDayIndex ? "selected" : ""}" onclick="selectDay(${d.index})">
+          <small>${d.topLabel}</small><strong>${d.dateLabel}</strong>
+        </button>
+      `).join("");
+
+      document.getElementById("booking-slots-grid").innerHTML = TIME_SLOTS.map(slot => `
+        <button class="slot-btn ${slot === state.selectedTimeSlot ? "selected" : ""}" onclick="selectSlot('${slot}')">${slot}</button>
+      `).join("");
+
+      const pkg = PACKAGES.find(x => x.id === state.selectedPackageId) || PACKAGES[1];
+      document.getElementById("sum-package-text").textContent = `${pkg.name} (${pkg.price} lei • ${pkg.duration})`;
+      document.getElementById("sum-datetime-text").textContent = `${activeDay.topLabel} (${activeDay.dateLabel}), ora ${state.selectedTimeSlot}`;
+      document.getElementById("sum-location-text").textContent = SALON.address;
+      document.getElementById("tidycal-direct-link").href = pkg.url;
+      document.getElementById("booking-call-link").href = SALON.phoneHref;
+      document.getElementById("booking-call-link").textContent = `Sună (${SALON.phoneDisplay})`;
+
+      const waMsg = encodeURIComponent(`Salut BarberZen! Doresc o programare pentru ${pkg.name} (${pkg.price} lei), ${activeDay.topLabel} (${activeDay.dateLabel}) la ora ${state.selectedTimeSlot}.`);
+      document.getElementById("booking-wa-link").href = `https://wa.me/${SALON.whatsappNumber}?text=${waMsg}`;
+    }
+
+    function selectPackage(id) { state.selectedPackageId = id; renderBooking(); }
+    function selectDay(idx) { state.selectedDayIndex = idx; renderBooking(); }
+    function selectSlot(slot) { state.selectedTimeSlot = slot; renderBooking(); }
+
+    function renderVouchers() {
+      const vList = document.getElementById("vouchers-available-list");
+      const avail = state.vouchers.filter(v => v.status === "available");
+      if (!avail.length) {
+        vList.innerHTML = `<div class="card" style="font-size:12px; color:var(--text-secondary);">Nu ai vouchere disponibile în baza de date.</div>`;
+      } else {
+        vList.innerHTML = avail.map(v => `
+          <div class="card voucher-item">
+            <div>
+              <div style="font-size:14px; font-weight:800;">${v.title}</div>
+              <div style="font-size:11px; color:var(--text-secondary);">Activ</div>
+            </div>
+            <button class="voucher-code-badge" onclick="copyCode('${v.code}')">${v.code}</button>
+          </div>
+        `).join("");
+      }
+
+      const mList = document.getElementById("missions-container");
+      if (!state.missions.length) {
+        mList.innerHTML = `<div style="font-size:12px; color:var(--text-secondary);">Nu există misiuni asignate încă.</div>`;
+      } else {
+        mList.innerHTML = state.missions.map(m => {
+          const pct = Math.min(100, Math.round(((m.current || 0) / Math.max(1, m.target || 1)) * 100));
+          return `
+            <div class="mission-item">
+              <div class="mission-head">
+                <strong>${m.title}</strong>
+                <span style="color:var(--copper); font-weight:700;">${m.current}/${m.target} • ${m.reward || ""}</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill zen" style="width:${pct}%;"></div></div>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    function renderSubscriptions() {
+      document.getElementById("subscriptions-list").innerHTML = SUBSCRIPTIONS.map(sub => {
+        const waMsg = encodeURIComponent(`Salut BarberZen! Doresc activarea abonamentului "${sub.title}" (${sub.price} ${sub.period}).`);
+        return `
+          <div class="card sub-card">
+            <div class="sub-header">
+              <div>
+                <span class="badge-zen">${sub.badge}</span>
+                <h2 style="margin:6px 0 0; font-size:18px; font-weight:800;">${sub.title}</h2>
+              </div>
+              <div class="sub-price">${sub.price}<small>${sub.period}</small></div>
+            </div>
+            <ul class="benefit-list">
+              ${sub.benefits.map(b => `<li><span class="check">✓</span><span>${b}</span></li>`).join("")}
+            </ul>
+            <a href="https://wa.me/${SALON.whatsappNumber}?text=${waMsg}" target="_blank" rel="noopener noreferrer" class="btn-primary">
+              Solicită pe WhatsApp
+            </a>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderProfile() {
+      const p = state.profile;
+      const isAdmin = !!(p && p.role === "admin");
+
+      document.getElementById("pass-role-badge").textContent = isAdmin ? "ADMIN" : "CLIENT";
+      document.getElementById("profile-holder-name").textContent = (p && p.full_name) ? p.full_name : "Vizitator";
+      document.getElementById("pass-token-text").textContent = (p && p.qr_token) ? `TOKEN: ${p.qr_token}` : "Autentifică-te pentru token QR";
+      document.getElementById("modal-qr-token").textContent = (p && p.qr_token) ? p.qr_token : "Autentifică-te pentru token QR";
+
+      if (p && p.active_subscription) {
+        const untilStr = p.subscription_until ? new Date(p.subscription_until).toLocaleDateString("ro-RO") : "";
+        document.getElementById("profile-sub-status").textContent = `${p.active_subscription}${untilStr ? ` (până la ${untilStr})` : ""}`;
+        document.getElementById("stat-sub-days").textContent = "ACTIV";
+      } else {
+        document.getElementById("profile-sub-status").textContent = "Fără abonament activ";
+        document.getElementById("stat-sub-days").textContent = "-";
+      }
+
+      document.getElementById("stat-visits").textContent = p ? (p.visits || 0) : 0;
+      document.getElementById("stat-points").textContent = p ? (p.points || 0) : 0;
+      document.getElementById("admin-section").style.display = isAdmin ? "block" : "none";
+
+      const histEl = document.getElementById("profile-history-list");
+      if (!state.visits.length) {
+        histEl.innerHTML = `<div style="font-size:12px; color:var(--text-secondary);">Nu există vizite înregistrate încă.</div>`;
+      } else {
+        histEl.innerHTML = state.visits.map(v => {
+          const dt = v.created_at ? new Date(v.created_at).toLocaleDateString("ro-RO") : "";
+          return `
+            <div class="history-row">
+              <div>
+                <div style="font-size:13px; font-weight:700;">${v.service}</div>
+                <div style="font-size:11px; color:var(--text-secondary);">${dt}</div>
+              </div>
+              <strong style="font-size:12px; color:var(--copper);">${v.price ? `${v.price} lei` : ""}</strong>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    function renderAll() {
+      renderHome();
+      renderBooking();
+      renderVouchers();
+      renderSubscriptions();
+      renderProfile();
+    }
+
+    function copyCode(code) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(() => showToast(`Cod copiat: ${code}`));
+      } else {
+        showToast(`Cod: ${code}`);
+      }
+    }
+
+    document.querySelectorAll(".modal-overlay").forEach(ov => {
+      ov.addEventListener("click", e => {
+        if (e.target === ov) ov.classList.remove("open");
+      });
+    });
+
+    renderAll();
+
+    if (sb) {
+      sb.auth.getSession().then(({ data }) => {
+        state.session = data.session;
+        loadUserData();
+      });
+
+      sb.auth.onAuthStateChange((_event, session) => {
+        state.session = session;
+        loadUserData();
+      });
+    }
+  </script>
+</body>
+</html>
