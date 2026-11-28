@@ -222,7 +222,6 @@
       <span class="status-dot"></span><span id="toast-message">Notificare</span>
     </div>
 
-    <!-- ACASĂ -->
     <main id="tab-home" class="tab-panel active">
       <h1 class="page-heading">Salut, <span id="home-first-name">Client</span></h1>
       <p class="page-subtitle">Programare instantă din cont • Strada Silvia nr. 9</p>
@@ -246,7 +245,6 @@
       </div>
     </main>
 
-    <!-- PROGRAMARE -->
     <main id="tab-booking" class="tab-panel">
       <h1 class="page-heading">Programează-te</h1>
       <p class="page-subtitle">Alege pachetul, ziua și ora. Datele din cont se trimit automat.</p>
@@ -286,7 +284,6 @@
       </div>
     </main>
 
-    <!-- PROGRAMĂRILE MELE -->
     <main id="tab-my-bookings" class="tab-panel">
       <h1 class="page-heading">Programările mele</h1>
       <p class="page-subtitle">Rezervările tale confirmate la Strada Silvia nr. 9.</p>
@@ -295,7 +292,6 @@
       </div>
     </main>
 
-    <!-- PROFIL -->
     <main id="tab-profile" class="tab-panel">
       <h1 class="page-heading">Profil</h1>
       <p class="page-subtitle">Cardul tău BarberZen Pass și datele de contact.</p>
@@ -331,7 +327,6 @@
       <button class="nav-item" type="button" data-tab="profile" onclick="switchTab('profile')">Profil</button>
     </nav>
 
-    <!-- MODAL AUTENTIFICARE -->
     <div id="auth-modal" class="modal-overlay" role="dialog" aria-modal="true">
       <div class="modal-card">
         <div class="modal-head">
@@ -359,7 +354,6 @@
     const SUPABASE_ANON_KEY = "sb_publishable_ao60EdgD6Y9GmuRYHow1uA_Crd1q72V";
     let sb = null;
 
-    // PROGRAMUL DE LUCRU (0 = Duminică, 1 = Luni, ..., 6 = Sâmbătă)
     const WORK_SCHEDULE = {
       0: { start: "10:00", end: "18:00" },
       1: null,
@@ -392,8 +386,11 @@
     };
 
     function timeToMinutes(hhmm) {
-      const [h, m] = String(hhmm || "00:00").split(":").map((n) => parseInt(n, 10) || 0);
-      return h * 60 + m;
+      if (!hhmm || typeof hhmm !== "string") return 0;
+      const parts = hhmm.split(":");
+      const h = parseInt(parts[0], 10);
+      const m = parseInt(parts[1], 10);
+      return (Number.isNaN(h) ? 0 : h) * 60 + (Number.isNaN(m) ? 0 : m);
     }
 
     function minutesToTime(totalMin) {
@@ -402,9 +399,7 @@
       return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
     }
 
-    // Construiește grila de 20 min, dar dacă ora selectată începe la ex. 10:00 și are durata 30 min,
-    // orele următoare din continuare încep din 10:30 (10:30, 10:50, 11:10...).
-    function getAvailableSlotsForDate(isoDateStr, durationMin, existingBookings, selectedStartSlot) {
+    function getAvailableSlotsForDate(isoDateStr, durationMin, existingBookings, anchorSlot) {
       const [y, m, d] = isoDateStr.split("-").map((n) => parseInt(n, 10));
       const dayOfWeek = new Date(Date.UTC(y, (m || 1) - 1, d || 1, 12, 0, 0)).getUTCDay();
       const schedule = WORK_SCHEDULE[dayOfWeek];
@@ -420,29 +415,40 @@
         return { start: bStart, end: bStart + bDur };
       });
 
-      const baseSlots = [];
+      const gridSlots = [];
       for (let t = workStartMin; t + serviceDuration <= workEndMin; t += SLOT_STEP_MIN) {
         const endT = t + serviceDuration;
         const overlaps = busyIntervals.some((iv) => t < iv.end && endT > iv.start);
-        if (!overlaps) baseSlots.push(t);
+        if (!overlaps) gridSlots.push(t);
       }
 
-      if (!selectedStartSlot || !baseSlots.includes(timeToMinutes(selectedStartSlot))) {
-        return baseSlots.map(minutesToTime);
+      if (!anchorSlot) {
+        return gridSlots.map(minutesToTime);
       }
 
-      const selStart = timeToMinutes(selectedStartSlot);
-      const selEnd = selStart + serviceDuration;
+      const anchorMin = timeToMinutes(anchorSlot);
+      if (!gridSlots.includes(anchorMin)) {
+        return gridSlots.map(minutesToTime);
+      }
 
-      const beforeSel = baseSlots.filter((t) => t < selStart);
-      const afterSel = [];
-      for (let t = selEnd; t + serviceDuration <= workEndMin; t += SLOT_STEP_MIN) {
+      const endAfterAnchor = anchorMin + serviceDuration;
+      const beforeAnchor = gridSlots.filter((t) => t < anchorMin);
+      const afterAnchor = [];
+
+      if (endAfterAnchor + serviceDuration <= workEndMin) {
+        const overlapsAtEnd = busyIntervals.some((iv) => endAfterAnchor < iv.end && (endAfterAnchor + serviceDuration) > iv.start);
+        if (!overlapsAtEnd) afterAnchor.push(endAfterAnchor);
+      }
+
+      for (let t = endAfterAnchor + SLOT_STEP_MIN; t + serviceDuration <= workEndMin; t += SLOT_STEP_MIN) {
         const endT = t + serviceDuration;
         const overlaps = busyIntervals.some((iv) => t < iv.end && endT > iv.start);
-        if (!overlaps) afterSel.push(t);
+        if (!overlaps && !afterAnchor.includes(t)) {
+          afterAnchor.push(t);
+        }
       }
 
-      return [...beforeSel, selStart, ...afterSel].map(minutesToTime);
+      return [...beforeAnchor, anchorMin, ...afterAnchor].map(minutesToTime);
     }
 
     function getDays() {
@@ -450,7 +456,7 @@
       const months = ["ian", "feb", "mar", "apr", "mai", "iun", "iul", "aug", "sept", "oct", "nov", "dec"];
       const out = [];
       const now = new Date();
-      for (let i = 0; i < 10; i++) {
+      for (let i = 0; i < 60; i++) {
         const d = new Date(now);
         d.setDate(now.getDate() + i);
         const dayOfWeek = d.getDay();
@@ -576,11 +582,19 @@
         state.selectedTimeSlot = null;
         return;
       }
-      state.availableSlots = getAvailableSlotsForDate(dayObj.isoDate, pkg.duration, state.dayBookings, state.selectedTimeSlot);
-      if (!state.availableSlots.includes(state.selectedTimeSlot)) {
-        state.selectedTimeSlot = state.availableSlots[0] || null;
-        state.availableSlots = getAvailableSlotsForDate(dayObj.isoDate, pkg.duration, state.dayBookings, state.selectedTimeSlot);
+
+      const baseList = getAvailableSlotsForDate(dayObj.isoDate, pkg.duration, state.dayBookings, null);
+      if (!baseList.length) {
+        state.availableSlots = [];
+        state.selectedTimeSlot = null;
+        return;
       }
+
+      if (!state.selectedTimeSlot || !baseList.includes(state.selectedTimeSlot)) {
+        state.selectedTimeSlot = baseList[0];
+      }
+
+      state.availableSlots = getAvailableSlotsForDate(dayObj.isoDate, pkg.duration, state.dayBookings, state.selectedTimeSlot);
     }
 
     function selectSlot(slot) {
@@ -591,8 +605,17 @@
 
     function selectPackage(pkgId) {
       state.selectedPackageId = pkgId;
+      state.selectedTimeSlot = null;
       recomputeSlots();
       renderAll();
+    }
+
+    async function selectDay(idx) {
+      const dayObj = DAYS[idx];
+      if (!dayObj || dayObj.closed) return;
+      state.selectedDayIndex = idx;
+      state.selectedTimeSlot = null;
+      await refreshBookedSlots();
     }
 
     async function refreshBookedSlots() {
@@ -716,7 +739,7 @@
           class="day-pill ${d.index === state.selectedDayIndex ? "selected" : ""}"
           type="button"
           ${d.closed ? "disabled" : ""}
-          onclick="state.selectedDayIndex=${d.index};refreshBookedSlots();"
+          onclick="selectDay(${d.index})"
         >
           <small>${d.closed ? "Închis" : d.topLabel}</small>
           <strong>${d.dateLabel}</strong>
