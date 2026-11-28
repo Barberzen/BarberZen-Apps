@@ -418,36 +418,54 @@
       }
     }
 
-    function computeChainedSlots(isoDateStr, durationMin, busyIntervals, selectedStartSlot) {
-      const [y, m, d] = isoDateStr.split("-").map((n) => parseInt(n, 10));
-      const dayOfWeek = new Date(Date.UTC(y, (m || 1) - 1, d || 1, 12, 0, 0)).getUTCDay();
-      const schedule = WORK_SCHEDULE[dayOfWeek];
-      if (!schedule) return [];
+  function computeChainedSlots(isoDateStr, durationMin, busyIntervals) {
+  const [y, m, d] = isoDateStr.split("-").map((n) => parseInt(n, 10));
+  const dayOfWeek = new Date(Date.UTC(y, (m || 1) - 1, d || 1, 12, 0, 0)).getUTCDay();
+  const schedule = WORK_SCHEDULE[dayOfWeek];
+  if (!schedule) return [];
 
-      const workStart = timeToMinutes(schedule.start);
-      const workEnd = timeToMinutes(schedule.end);
-      const dur = parseInt(durationMin, 10) || 30;
-      const busy = (busyIntervals || []).slice().sort((a, b) => a.start - b.start);
+  const workStart = timeToMinutes(schedule.start);
+  const workEnd = timeToMinutes(schedule.end);
+  const dur = parseInt(durationMin, 10) || 30;
+  const busy = (busyIntervals || []).slice().sort((a, b) => a.start - b.start);
 
-      const slotsMin = [];
-      let cursor = workStart;
+  const slotsMin = [];
+  let cursor = workStart;
 
-      while (cursor + dur <= workEnd) {
-        const overlap = busy.find((iv) => cursor < iv.end && (cursor + dur) > iv.start);
-        if (overlap) {
-          cursor = overlap.end;
-          continue;
-        }
-        slotsMin.push(cursor);
-        if (selectedStartSlot && timeToMinutes(selectedStartSlot) === cursor) {
-          cursor = cursor + dur;
-        } else {
-          cursor = cursor + 20;
-        }
-      }
-
-      return slotsMin.map(minutesToTime);
+  while (cursor + dur <= workEnd) {
+    const overlap = busy.find((iv) => cursor < iv.end && (cursor + dur) > iv.start);
+    if (overlap) {
+      cursor = overlap.end;
+      continue;
     }
+    slotsMin.push(cursor);
+    cursor = cursor + dur;
+  }
+
+  return slotsMin.map(minutesToTime);
+}
+
+function recomputeSlots() {
+  const dayObj = DAYS[state.selectedDayIndex] || DAYS[0];
+  const pkg = PACKAGES.find(x => x.id === state.selectedPackageId) || PACKAGES[0];
+  if (dayObj.closed) {
+    state.availableSlots = [];
+    state.selectedTimeSlot = null;
+    return;
+  }
+
+  const list = computeChainedSlots(dayObj.isoDate, pkg.duration, state.busyIntervals);
+  state.availableSlots = list;
+
+  if (!list.length) {
+    state.selectedTimeSlot = null;
+    return;
+  }
+
+  if (!state.selectedTimeSlot || !list.includes(state.selectedTimeSlot)) {
+    state.selectedTimeSlot = list[0];
+  }
+}
 
     function getDays() {
       const names = ["Dum", "Lun", "Mar", "Mie", "Joi", "Vin", "Sâm"];
