@@ -141,7 +141,6 @@
     .slots-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
     .slot-btn { border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--text-primary); border-radius: var(--radius-sm); padding: 9px 4px; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
     .slot-btn.selected { background: var(--copper); color: #090A0D; border-color: var(--copper); font-weight: 800; }
-    .slot-btn.booked { opacity: 0.35; text-decoration: line-through; cursor: not-allowed; background: rgba(255,255,255,0.02); }
 
     .summary-line { display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-bottom: 6px; gap: 10px; }
     .summary-line span:first-child { color: var(--text-secondary); }
@@ -361,6 +360,18 @@
     const SUPABASE_ANON_KEY = "sb_publishable_ao60EdgD6Y9GmuRYHow1uA_Crd1q72V";
     let sb = null;
 
+    // PROGRAMUL DE LUCRU (0 = Duminică, 1 = Luni, ..., 6 = Sâmbătă)
+    const WORK_SCHEDULE = {
+      0: { start: "10:00", end: "18:00" },
+      1: null,
+      2: null,
+      3: { start: "10:00", end: "21:00" },
+      4: { start: "10:00", end: "21:00" },
+      5: { start: "10:00", end: "21:00" },
+      6: { start: "10:00", end: "21:00" }
+    };
+    const SLOT_STEP_MIN = 30;
+
     const PACKAGES = [
       { id: "modern", name: "Modern", price: 50, duration: 30, badge: "Popular", desc: "Skin Fade, Taper Fade sau Crop texturat, finisaj cu shaver și contur brici." },
       { id: "premium", name: "Premium", price: 75, duration: 40, desc: "Stil Modern, spălat și masaj relaxant, styling profesional și aftershave." },
@@ -368,19 +379,56 @@
       { id: "basic", name: "Basic", price: 35, duration: 20, desc: "Tuns clasic din mașină sau foarfecă și contur perciuni și ceafă." }
     ];
 
-    const TIME_SLOTS = ["10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00"];
-
     const state = {
       session: null,
       profile: null,
       myBookings: [],
-      bookedSlots: [],
+      dayBookings: [],
+      availableSlots: [],
       selectedPackageId: "modern",
-      selectedDayIndex: 1,
-      selectedTimeSlot: "15:00",
+      selectedDayIndex: 3,
+      selectedTimeSlot: null,
       isSignupMode: false,
       submitting: false
     };
+
+    function timeToMinutes(hhmm) {
+      const [h, m] = String(hhmm || "00:00").split(":").map((n) => parseInt(n, 10) || 0);
+      return h * 60 + m;
+    }
+
+    function minutesToTime(totalMin) {
+      const h = Math.floor(totalMin / 60);
+      const m = totalMin % 60;
+      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+    }
+
+    function getAvailableSlotsForDate(isoDateStr, durationMin, existingBookings) {
+      const [y, m, d] = isoDateStr.split("-").map((n) => parseInt(n, 10));
+      const dayOfWeek = new Date(Date.UTC(y, (m || 1) - 1, d || 1, 12, 0, 0)).getUTCDay();
+      const schedule = WORK_SCHEDULE[dayOfWeek];
+      if (!schedule) return [];
+
+      const workStartMin = timeToMinutes(schedule.start);
+      const workEndMin = timeToMinutes(schedule.end);
+      const serviceDuration = parseInt(durationMin, 10) || 30;
+
+      const busyIntervals = (existingBookings || []).map((b) => {
+        const bStart = timeToMinutes(b.booking_time);
+        const bDur = parseInt(b.duration_min, 10) || 30;
+        return { start: bStart, end: bStart + bDur };
+      });
+
+      const available = [];
+      for (let startMin = workStartMin; startMin + serviceDuration <= workEndMin; startMin += SLOT_STEP_MIN) {
+        const endMin = startMin + serviceDuration;
+        const overlaps = busyIntervals.some((iv) => startMin < iv.end && endMin > iv.start);
+        if (!overlaps) {
+          available.push(minutesToTime(startMin));
+        }
+      }
+      return available;
+    }
 
     function getDays() {
       const names = ["Dum", "Lun", "Mar", "Mie", "Joi", "Vin", "Sâm"];
@@ -390,8 +438,8 @@
       for (let i = 0; i < 10; i++) {
         const d = new Date(now);
         d.setDate(now.getDate() + i);
-        const dayOfWeek = d.getDay(); // 0 = Dum, 1 = Lun, 2 = Mar
-        const closed = dayOfWeek === 1 || dayOfWeek === 2;
+        const dayOfWeek = d.getDay();
+        const closed = !WORK_SCHEDULE[dayOfWeek];
         const yyyy = d.getFullYear();
         const mm = String(d.getMonth() + 1).padStart(2, "0");
         const dd = String(d.getDate()).padStart(2, "0");
@@ -505,31 +553,43 @@
       renderAll();
     }
 
+    function recomputeSlots() {
+      const dayObj = DAYS[state.selectedDayIndex] || DAYS[0];
+      const pkg = PACKAGES.find(x => x.id === state.selectedPackageId) || PACKAGES[0];
+      if (dayObj.closed) {
+        state.availableSlots = [];
+        state.selectedTimeSlot = null;
+        return;
+      }
+      state.availableSlots = getAvailableSlotsForDate(dayObj.isoDate, pkg.duration, state.dayBookings);
+      if (!state.availableSlots.includes(state.selectedTimeSlot)) {
+        state.selectedTimeSlot = state.availableSlots[0] || null;
+      }
+    }
+
+    function selectPackage(pkgId) {
+      state.selectedPackageId = pkgId;
+      recomputeSlots();
+      renderAll();
+    }
+
     async function refreshBookedSlots() {
       const dayObj = DAYS[state.selectedDayIndex] || DAYS[0];
       if (dayObj.closed) {
-        state.bookedSlots = [...TIME_SLOTS];
+        state.dayBookings = [];
+        recomputeSlots();
         renderAll();
         return;
       }
-      if (!sb) {
-        state.bookedSlots = [];
-        renderAll();
-        return;
+      if (sb) {
+        const { data, error } = await sb
+          .from("bookings")
+          .select("booking_time, duration_min")
+          .eq("booking_date", dayObj.isoDate)
+          .neq("status", "cancelled");
+        if (!error) state.dayBookings = data || [];
       }
-      const { data, error } = await sb
-        .from("bookings")
-        .select("booking_time")
-        .eq("booking_date", dayObj.isoDate)
-        .neq("status", "cancelled");
-
-      if (!error) {
-        state.bookedSlots = (data || []).map(r => r.booking_time);
-        if (state.bookedSlots.includes(state.selectedTimeSlot)) {
-          const firstFree = TIME_SLOTS.find(s => !state.bookedSlots.includes(s));
-          if (firstFree) state.selectedTimeSlot = firstFree;
-        }
-      }
+      recomputeSlots();
       renderAll();
     }
 
@@ -565,9 +625,9 @@
       }
 
       const dayObj = DAYS[state.selectedDayIndex] || DAYS[0];
-      if (dayObj.closed) return showToast("Salonul este închis Luni și Marți.");
-      if (!state.selectedTimeSlot || state.bookedSlots.includes(state.selectedTimeSlot)) {
-        return showToast("Alege o oră liberă.");
+      if (dayObj.closed) return showToast("Salonul este închis în această zi.");
+      if (!state.selectedTimeSlot || !state.availableSlots.includes(state.selectedTimeSlot)) {
+        return showToast("Alege o oră disponibilă.");
       }
 
       const p = state.profile || {};
@@ -620,7 +680,7 @@
       document.getElementById("home-first-name").textContent = fullName ? fullName.split(" ")[0] : (isLogged ? "Membru" : "Client");
 
       document.getElementById("booking-packages-list").innerHTML = PACKAGES.map(pkg => `
-        <div class="package-card ${pkg.id === state.selectedPackageId ? "selected" : ""}" onclick="state.selectedPackageId='${pkg.id}';renderAll();">
+        <div class="package-card ${pkg.id === state.selectedPackageId ? "selected" : ""}" onclick="selectPackage('${pkg.id}')">
           <div class="package-row">
             <div class="package-name"><span>${pkg.name}</span>${pkg.badge ? `<span class="badge-pop">${pkg.badge}</span>` : ""}</div>
             <div class="package-price">${pkg.price} lei<span class="package-duration">${pkg.duration} min</span></div>
@@ -644,25 +704,25 @@
       const activeDay = DAYS[state.selectedDayIndex] || DAYS[0];
       document.getElementById("slots-status-tag").textContent = activeDay.closed ? "Închis" : activeDay.isoDate;
 
-      document.getElementById("booking-slots-grid").innerHTML = TIME_SLOTS.map(slot => {
-        const isBooked = activeDay.closed || state.bookedSlots.includes(slot);
-        const isSelected = !isBooked && slot === state.selectedTimeSlot;
-        return `
-          <button
-            class="slot-btn ${isSelected ? "selected" : ""} ${isBooked ? "booked" : ""}"
-            type="button"
-            ${isBooked ? "disabled" : ""}
-            onclick="state.selectedTimeSlot='${slot}';renderAll();"
-          >
-            ${slot}
-          </button>
-        `;
-      }).join("");
+      document.getElementById("booking-slots-grid").innerHTML = state.availableSlots.length
+        ? state.availableSlots.map(slot => {
+            const isSelected = slot === state.selectedTimeSlot;
+            return `
+              <button
+                class="slot-btn ${isSelected ? "selected" : ""}"
+                type="button"
+                onclick="state.selectedTimeSlot='${slot}';renderAll();"
+              >
+                ${slot}
+              </button>
+            `;
+          }).join("")
+        : `<div style="grid-column: 1 / -1; font-size:12px; color:var(--text-secondary);">Nu sunt ore disponibile în această zi pentru durata pachetului.</div>`;
 
       const pkg = PACKAGES.find(x => x.id === state.selectedPackageId) || PACKAGES[0];
       document.getElementById("sum-package-text").textContent = `${pkg.name} (${pkg.price} lei • ${pkg.duration} min)`;
-      document.getElementById("sum-datetime-text").textContent = activeDay.closed
-        ? "Salon închis în această zi"
+      document.getElementById("sum-datetime-text").textContent = activeDay.closed || !state.selectedTimeSlot
+        ? "Indisponibil"
         : `${activeDay.topLabel} (${activeDay.dateLabel}), ${state.selectedTimeSlot}`;
 
       const clientSummary = isLogged
@@ -674,7 +734,7 @@
         (isLogged && (!fullName || !phone)) ? "block" : "none";
 
       const btn = document.getElementById("confirm-booking-btn");
-      btn.disabled = state.submitting || activeDay.closed;
+      btn.disabled = state.submitting || activeDay.closed || !state.selectedTimeSlot;
       btn.textContent = state.submitting ? "Se trimite programarea..." : "Confirmă programarea automat ✓";
 
       document.getElementById("profile-holder-name").textContent = fullName || "Vizitator";
@@ -700,6 +760,7 @@
     }
 
     function initApp() {
+      recomputeSlots();
       renderAll();
       try {
         if (window.supabase && typeof window.supabase.createClient === "function") {
