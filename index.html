@@ -8,6 +8,8 @@
   <meta name="apple-mobile-web-app-title" content="BarberZen" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>BarberZen • Aplicație Mobilă București</title>
+  <link rel="icon" type="image/jpeg" href="./Logo.jpeg" />
+  <link rel="apple-touch-icon" href="./Logo.jpeg" />
   <link rel="manifest" href="./manifest.json" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <style>
@@ -68,6 +70,11 @@
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
 
+    .brand-block { display: flex; align-items: center; gap: 10px; }
+    .header-logo-img {
+      width: 34px; height: 34px; border-radius: 10px; object-fit: cover;
+      border: 1px solid var(--border-copper); flex-shrink: 0;
+    }
     .brand-name { font-size: 14px; font-weight: 800; letter-spacing: 0.08em; }
     .brand-name span.accent { color: var(--copper); }
     .status-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--zen); font-weight: 600; }
@@ -175,7 +182,13 @@
     .pass-tier { font-size: 10px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; padding: 4px 9px; border-radius: var(--radius-sm); background: rgba(212, 154, 90, 0.16); border: 1px solid var(--border-copper); color: var(--copper); }
     .pass-serial { font-family: var(--font-mono); font-size: 13px; font-weight: 700; letter-spacing: 0.08em; margin-bottom: 16px; word-break: break-all; }
     .pass-bottom { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
-    .qr-box { width: 54px; height: 54px; background: #FFFFFF; border-radius: 12px; padding: 6px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .card-logo-box {
+      width: 62px; height: 62px; background: #12151C;
+      border: 1px solid var(--border-copper); border-radius: 14px;
+      padding: 4px; display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; overflow: hidden;
+    }
+    .card-logo-img { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; }
 
     .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; margin: 16px 0; }
     .stat-box { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 12px 6px; }
@@ -233,9 +246,12 @@
 <body>
   <div class="phone-viewport" id="app-root">
     <header class="app-header">
-      <div>
-        <div class="brand-name">BARBER<span class="accent">ZEN</span></div>
-        <div class="status-pill"><span class="status-dot"></span><span id="header-status-text">Str. Silvia 9 • PWA</span></div>
+      <div class="brand-block">
+        <img src="./Logo.jpeg" alt="BarberZen Logo" class="header-logo-img" />
+        <div>
+          <div class="brand-name">BARBER<span class="accent">ZEN</span></div>
+          <div class="status-pill"><span class="status-dot"></span><span id="header-status-text">Str. Silvia 9 • PWA</span></div>
+        </div>
       </div>
       <button id="auth-header-btn" class="pill-btn copper" onclick="openAuthModal()">Cont</button>
     </header>
@@ -333,13 +349,15 @@
           <div style="font-size:11px; font-weight:800; letter-spacing:0.16em; color:var(--copper);">BARBERZEN PASS</div>
           <span id="pass-role-badge" class="pass-tier">CLIENT</span>
         </div>
-        <div id="pass-token-text" class="pass-serial">Autentifică-te pentru token QR</div>
+        <div id="pass-token-text" class="pass-serial">Autentifică-te pentru token</div>
         <div class="pass-bottom">
           <div>
             <div id="profile-holder-name" style="font-size:15px; font-weight:800;">Vizitator</div>
             <div id="profile-sub-status" style="font-size:11px; color:var(--zen); margin-top:2px;">Fără abonament activ</div>
           </div>
-          <div class="qr-box">QR</div>
+          <div class="card-logo-box">
+            <img src="./Logo.jpeg" alt="BarberZen Logo" class="card-logo-img" />
+          </div>
         </div>
       </div>
 
@@ -410,10 +428,13 @@
     <div id="qr-modal" class="modal-overlay" role="dialog" aria-modal="true">
       <div class="modal-card" style="text-align:center;">
         <div class="modal-head" style="text-align:left;">
-          <h3 class="modal-title">BarberZen Pass • QR Token</h3>
+          <h3 class="modal-title">BarberZen Pass</h3>
           <button class="close-btn" onclick="closeModal('qr-modal')">✕</button>
         </div>
-        <div id="modal-qr-token" style="font-family:var(--font-mono); font-size:12px; color:var(--copper); word-break:break-all; margin:14px 0;"></div>
+        <div class="card-logo-box" style="width:140px; height:140px; margin:10px auto 12px; border-radius:24px;">
+          <img src="./Logo.jpeg" alt="BarberZen Logo" class="card-logo-img" />
+        </div>
+        <div id="modal-qr-token" style="font-family:var(--font-mono); font-size:12px; color:var(--copper); word-break:break-all; margin:10px 0 14px;"></div>
         <button class="btn-primary" onclick="closeModal('qr-modal')">Închide</button>
       </div>
     </div>
@@ -631,108 +652,4 @@
       if (!c || !c.qr_token) return showToast("Selectează un client.");
       const [service, priceStr] = document.getElementById("admin-service-select").value.split("|");
       const price = parseInt(priceStr, 10) || 0;
-      const { error } = await sb.rpc("admin_mark_visit", { p_token: c.qr_token, p_service: service, p_price: price });
-      if (error) return showToast(error.message);
-      showToast(`Vizită ${service} marcată (+${price} pct)!`);
-      await loadUserData();
-    }
-
-    async function adminSetSubscriptionRpc() {
-      const clientId = document.getElementById("admin-client-select").value;
-      if (!clientId) return showToast("Selectează un client.");
-      const [subName, , daysStr] = document.getElementById("admin-sub-select").value.split("|");
-      const isNone = subName === "NONE";
-      const days = parseInt(daysStr, 10) || 30;
-      const { error } = await sb.rpc("admin_set_subscription", { p_client_id: clientId, p_subscription: isNone ? null : subName, p_days: isNone ? 0 : days });
-      if (error) return showToast(error.message);
-      showToast(isNone ? "Abonament dezactivat." : "Abonament activat!");
-      await loadUserData();
-    }
-
-    function renderAll() {
-      const isLogged = !!(state.session && state.session.user);
-      const p = state.profile;
-      const isAdmin = !!(p && p.role === "admin");
-
-      document.getElementById("auth-header-btn").textContent = isLogged ? "Cont ✓" : "Cont";
-      document.getElementById("guest-auth-card").style.display = isLogged ? "none" : "block";
-      document.getElementById("home-first-name").textContent = (p && p.full_name) ? p.full_name.split(" ")[0] : (isLogged ? "Membru" : "Client");
-      document.getElementById("home-points-val").textContent = p ? (p.points || 0) : 0;
-      document.getElementById("home-sub-summary").textContent = (p && p.active_subscription) ? `Activ: ${p.active_subscription}` : "Fără abonament activ";
-      document.getElementById("home-schedule-list").innerHTML = WORKING_HOURS.map(w =>
-        `<div class="history-row" style="padding:7px 0;"><span>${w.days}</span><strong>${w.hours}</strong></div>`
-      ).join("");
-
-      document.getElementById("booking-packages-list").innerHTML = PACKAGES.map(pkg => `
-        <div class="package-card ${pkg.id === state.selectedPackageId ? "selected" : ""}" onclick="state.selectedPackageId='${pkg.id}';renderAll();">
-          <div class="package-row">
-            <div class="package-name"><span>${pkg.name}</span>${pkg.badge ? `<span class="badge-pop">${pkg.badge}</span>` : ""}</div>
-            <div class="package-price">${pkg.price} lei<span class="package-duration">${pkg.duration}</span></div>
-          </div>
-          <p class="package-desc">${pkg.desc}</p>
-        </div>
-      `).join("");
-
-      const activeDay = DAYS[state.selectedDayIndex] || DAYS[0];
-      document.getElementById("booking-days-strip").innerHTML = DAYS.map(d =>
-        `<button class="day-pill ${d.index === state.selectedDayIndex ? "selected" : ""}" onclick="state.selectedDayIndex=${d.index};renderAll();"><small>${d.topLabel}</small><strong>${d.dateLabel}</strong></button>`
-      ).join("");
-      document.getElementById("booking-slots-grid").innerHTML = TIME_SLOTS.map(s =>
-        `<button class="slot-btn ${s === state.selectedTimeSlot ? "selected" : ""}" onclick="state.selectedTimeSlot='${s}';renderAll();">${s}</button>`
-      ).join("");
-      const pkg = PACKAGES.find(x => x.id === state.selectedPackageId) || PACKAGES[1];
-      document.getElementById("sum-package-text").textContent = `${pkg.name} (${pkg.price} lei • ${pkg.duration})`;
-      document.getElementById("sum-datetime-text").textContent = `${activeDay.topLabel} (${activeDay.dateLabel}), ${state.selectedTimeSlot}`;
-      const clientLabel = (p && p.full_name) ? `${p.full_name}${p.phone ? ` (${p.phone})` : ""}` : (isLogged ? (state.session.user.email || "Cont activ") : "Neautentificat");
-      document.getElementById("sum-client-text").textContent = clientLabel;
-      document.getElementById("tidycal-direct-link").href = buildTidyCalUrl(pkg.url);
-
-      const avail = state.vouchers.filter(v => v.status === "available");
-      document.getElementById("vouchers-available-list").innerHTML = avail.length
-        ? avail.map(v => `<div class="card voucher-item"><div><strong>${v.title}</strong></div><button class="voucher-code-badge" onclick="showToast('Cod: ${v.code}')">${v.code}</button></div>`).join("")
-        : `<div class="card" style="font-size:12px; color:var(--text-secondary);">Nu ai vouchere disponibile.</div>`;
-
-      document.getElementById("missions-container").innerHTML = state.missions.length
-        ? state.missions.map(m => `<div class="mission-item"><div class="mission-head"><strong>${m.title}</strong><span>${m.current}/${m.target}</span></div><div class="progress-track"><div class="progress-fill zen" style="width:${Math.min(100, Math.round(((m.current||0)/Math.max(1,m.target||1))*100))}%;"></div></div></div>`).join("")
-        : `<div style="font-size:12px; color:var(--text-secondary);">Nu există misiuni asignate.</div>`;
-
-      document.getElementById("subscriptions-list").innerHTML = SUBSCRIPTIONS.map(sub => {
-        const wa = encodeURIComponent(`Salut BarberZen! Doresc activarea abonamentului "${sub.title}" (${sub.price} ${sub.period}).`);
-        return `<div class="card sub-card"><div class="sub-header"><div><span class="badge-zen">${sub.badge}</span><h2 style="margin:6px 0 0; font-size:18px; font-weight:800;">${sub.title}</h2></div><div class="sub-price">${sub.price}<small>${sub.period}</small></div></div><ul class="benefit-list">${sub.benefits.map(b => `<li><span class="check">✓</span><span>${b}</span></li>`).join("")}</ul><a href="https://wa.me/40728510009?text=${wa}" target="_blank" rel="noopener noreferrer" class="btn-primary">Solicită pe WhatsApp</a></div>`;
-      }).join("");
-
-      document.getElementById("pass-role-badge").textContent = isAdmin ? "ADMIN" : "CLIENT";
-      document.getElementById("profile-holder-name").textContent = (p && p.full_name) ? p.full_name : "Vizitator";
-      document.getElementById("pass-token-text").textContent = (p && p.qr_token) ? `TOKEN: ${p.qr_token}` : "Autentifică-te pentru token QR";
-      document.getElementById("modal-qr-token").textContent = (p && p.qr_token) ? p.qr_token : "Autentifică-te pentru token QR";
-      document.getElementById("profile-sub-status").textContent = (p && p.active_subscription) ? p.active_subscription : "Fără abonament activ";
-      document.getElementById("stat-visits").textContent = p ? (p.visits || 0) : 0;
-      document.getElementById("stat-points").textContent = p ? (p.points || 0) : 0;
-      document.getElementById("stat-sub-days").textContent = (p && p.active_subscription) ? "ACTIV" : "-";
-      document.getElementById("admin-section").style.display = isAdmin ? "block" : "none";
-
-      document.getElementById("profile-history-list").innerHTML = state.visits.length
-        ? state.visits.map(v => `<div class="history-row"><div><strong>${v.service}</strong><div style="font-size:11px; color:var(--text-secondary);">${v.created_at ? new Date(v.created_at).toLocaleDateString("ro-RO") : ""}</div></div><strong style="color:var(--copper);">${v.price ? `${v.price} lei` : ""}</strong></div>`).join("")
-        : `<div style="font-size:12px; color:var(--text-secondary);">Nu există vizite înregistrate încă.</div>`;
-    }
-
-    function initApp() {
-      renderAll();
-      registerServiceWorkerSafe();
-      if (window.supabase && typeof window.supabase.createClient === "function") {
-        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-        sb.auth.getSession().then(({ data }) => {
-          state.session = data.session;
-          loadUserData();
-        });
-        sb.auth.onAuthStateChange((_e, session) => {
-          state.session = session;
-          loadUserData();
-        });
-      }
-    }
-
-    window.addEventListener("load", initApp);
-  </script>
-</body>
-</html>
+      const { error } = await
