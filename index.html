@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>BarberZen • Aplicație Mobilă București</title>
   <link rel="manifest" href="./manifest.json" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg-canvas: #060709;
@@ -109,7 +109,7 @@
       color: #090A0D; font-family: inherit; font-size: 14px; font-weight: 800;
       cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none;
     }
-    .btn-primary.disabled-link { opacity: 0.45; pointer-events: none; }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .btn-secondary {
       width: 100%; border: 1px solid var(--border-subtle); border-radius: var(--radius-md);
@@ -175,9 +175,14 @@
     }
     .pass-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
     .pass-tier { font-size: 10px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; padding: 4px 9px; border-radius: var(--radius-sm); background: rgba(212, 154, 90, 0.16); border: 1px solid var(--border-copper); color: var(--copper); }
-    .pass-serial { font-family: var(--font-mono); font-size: 13px; font-weight: 700; letter-spacing: 0.08em; margin-bottom: 16px; word-break: break-all; }
+    .pass-serial { font-family: var(--font-mono); font-size: 16px; font-weight: 700; letter-spacing: 0.14em; margin-bottom: 16px; color: var(--copper-bright); }
     .pass-bottom { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
-    .qr-box { width: 54px; height: 54px; background: #FFFFFF; border-radius: 12px; padding: 6px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .card-logo-box {
+      width: 62px; height: 62px; background: #12151C; border: 1px solid var(--border-copper);
+      border-radius: 14px; padding: 4px; display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; overflow: hidden; color: var(--copper); font-weight: 800;
+    }
+    .card-logo-img { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; display: block; }
 
     .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; margin: 16px 0; }
     .stat-box { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 12px 6px; }
@@ -237,7 +242,7 @@
     <header class="app-header">
       <div>
         <div class="brand-name">BARBER<span class="accent">ZEN</span></div>
-        <div class="status-pill"><span class="status-dot"></span><span id="header-status-text">Str. Silvia 9 • PWA</span></div>
+        <div class="status-pill"><span class="status-dot"></span><span id="header-status-text">Str. Silvia 9 • Live</span></div>
       </div>
       <button id="auth-header-btn" class="pill-btn copper" onclick="openAuthModal()">Cont</button>
     </header>
@@ -292,7 +297,7 @@
 
     <main id="tab-booking" class="tab-panel">
       <h1 class="page-heading">Programează-te</h1>
-      <p class="page-subtitle">Datele contului tău sunt preluate automat la deschiderea TidyCal.</p>
+      <p class="page-subtitle">Alege pachetul, ziua și ora pentru programarea în Supabase.</p>
       <div class="section-gap" id="booking-packages-list"></div>
       <div class="section-gap">
         <div id="booking-days-strip" class="days-strip"></div>
@@ -301,10 +306,10 @@
       <div class="card-copper section-gap">
         <div class="summary-line"><span>Pachet:</span><strong id="sum-package-text">Modern (50 lei • 30 min)</strong></div>
         <div class="summary-line"><span>Data &amp; ora:</span><strong id="sum-datetime-text">-</strong></div>
-        <div class="summary-line"><span>Client precompletat:</span><strong id="sum-client-text">Neautentificat</strong></div>
+        <div class="summary-line"><span>Client:</span><strong id="sum-client-text">Neautentificat</strong></div>
         <div class="action-stack">
-          <a id="tidycal-direct-link" href="https://tidycal.com/barberzenoficial/30" target="_blank" rel="noopener noreferrer" class="btn-primary">Continuă spre TidyCal ↗</a>
-          <button class="btn-secondary" onclick="copyClientBookingDetails()">Copiază Nume • Telefon • Email</button>
+          <button id="confirm-supabase-booking-btn" type="button" class="btn-primary" onclick="submitBookingToSupabase()">Confirmă programarea</button>
+        
           <div class="quick-contact-row">
             <a href="tel:+40728510009" class="btn-secondary">Sună (0728 510 009)</a>
             <a id="booking-wa-link" href="https://wa.me/40728510009" target="_blank" rel="noopener noreferrer" class="btn-secondary">WhatsApp</a>
@@ -335,13 +340,15 @@
           <div style="font-size:11px; font-weight:800; letter-spacing:0.16em; color:var(--copper);">BARBERZEN PASS</div>
           <span id="pass-role-badge" class="pass-tier">CLIENT</span>
         </div>
-        <div id="pass-token-text" class="pass-serial">Autentifică-te pentru token QR</div>
+        <div id="pass-token-text" class="pass-serial">BZEN 8394 8495 8475</div>
         <div class="pass-bottom">
           <div>
             <div id="profile-holder-name" style="font-size:15px; font-weight:800;">Vizitator</div>
             <div id="profile-sub-status" style="font-size:11px; color:var(--zen); margin-top:2px;">Fără abonament activ</div>
           </div>
-          <div class="qr-box">QR</div>
+          <div class="card-logo-box">
+            <img src="./Logo.jpeg" alt="Logo BarberZen" class="card-logo-img" onerror="this.style.display='none'; this.parentElement.textContent='BZ';" />
+          </div>
         </div>
       </div>
 
@@ -412,10 +419,11 @@
     <div id="qr-modal" class="modal-overlay" role="dialog" aria-modal="true">
       <div class="modal-card" style="text-align:center;">
         <div class="modal-head" style="text-align:left;">
-          <h3 class="modal-title">BarberZen Pass • QR Token</h3>
+          <h3 class="modal-title">BarberZen Pass</h3>
           <button class="close-btn" onclick="closeModal('qr-modal')">✕</button>
         </div>
-        <div id="modal-qr-token" style="font-family:var(--font-mono); font-size:12px; color:var(--copper); word-break:break-all; margin:14px 0;"></div>
+        <img src="./Logo.jpeg" alt="Logo BarberZen" style="width:92px; height:92px; object-fit:cover; border-radius:16px; border:1px solid var(--border-copper); margin:8px auto 12px; display:block;" onerror="this.style.display='none';" />
+        <div id="modal-qr-token" style="font-family:var(--font-mono); font-size:16px; font-weight:700; color:var(--copper); margin:12px 0 16px;"></div>
         <button class="btn-primary" onclick="closeModal('qr-modal')">Închide</button>
       </div>
     </div>
@@ -427,7 +435,6 @@
     let sb = null;
     let deferredInstallPrompt = null;
 
-    // 0 = Dum (10:00-18:00), 1 = Lun (Închis), 2 = Mar (Închis), 3..6 = Mie..Sâm (10:00-21:00)
     const WORK_SCHEDULE = {
       0: { start: "10:00", end: "18:00" },
       1: null,
@@ -445,10 +452,10 @@
     ];
 
     const PACKAGES = [
-      { id: "basic", name: "Basic", price: 35, duration: "20 min", durationMin: 20, url: "https://tidycal.com/barberzenoficial/20", desc: "Tuns clasic din mașină sau foarfecă și contur perciuni și ceafă." },
-      { id: "modern", name: "Modern", price: 50, duration: "30 min", durationMin: 30, badge: "Popular", url: "https://tidycal.com/barberzenoficial/30", desc: "Skin Fade, Taper Fade sau Crop texturat, finisaj cu shaver și contur brici." },
-      { id: "premium", name: "Premium", price: 75, duration: "40 min", durationMin: 40, url: "https://tidycal.com/barberzenoficial/40", desc: "Stil Modern, spălat și masaj relaxant, styling profesional și aftershave." },
-      { id: "ultimate", name: "Ultimate", price: 100, duration: "50 min", durationMin: 50, url: "https://tidycal.com/barberzenoficial/50", desc: "Tuns personalizat, spălat și masaj relaxant, îngrijirea bărbii și styling final." }
+      { id: "basic", name: "Basic", price: 35, duration: "20 min", durationMin: 20, desc: "Tuns clasic din mașină sau foarfecă și contur perciuni și ceafă." },
+      { id: "modern", name: "Modern", price: 50, duration: "30 min", durationMin: 30, badge: "Popular", desc: "Skin Fade, Taper Fade sau Crop texturat, finisaj cu shaver și contur brici." },
+      { id: "premium", name: "Premium", price: 75, duration: "40 min", durationMin: 40, desc: "Stil Modern, spălat și masaj relaxant, styling profesional și aftershave." },
+      { id: "ultimate", name: "Ultimate", price: 100, duration: "50 min", durationMin: 50, desc: "Tuns personalizat, spălat și masaj relaxant, îngrijirea bărbii și styling final." }
     ];
 
     const SUBSCRIPTIONS = [
@@ -458,8 +465,39 @@
 
     const state = {
       session: null, profile: null, visits: [], missions: [], vouchers: [], adminClients: [],
-      selectedPackageId: "modern", selectedDayIndex: 0, selectedTimeSlot: null, isSignupMode: false
+      bookedIntervals: [], selectedPackageId: "modern", selectedDayIndex: 0, selectedTimeSlot: null,
+      isSignupMode: false, submittingBooking: false
     };
+
+    function ensureSupabaseClient() {
+      if (!sb && window.supabase && typeof window.supabase.createClient === "function") {
+        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      }
+      return sb;
+    }
+
+    function random4Digits() {
+      return String(Math.floor(1000 + Math.random() * 9000));
+    }
+
+    function generateRandomBzenCard() {
+      return `BZEN ${random4Digits()} ${random4Digits()} ${random4Digits()}`;
+    }
+
+    function getCardNumberForCurrentUser() {
+      const uid = state.session?.user?.id || "guest";
+      const key = `bz_card_num_${uid}`;
+      try {
+        let saved = localStorage.getItem(key);
+        if (!saved) {
+          saved = generateRandomBzenCard();
+          localStorage.setItem(key, saved);
+        }
+        return saved;
+      } catch (_e) {
+        return generateRandomBzenCard();
+      }
+    }
 
     function timeToMinutes(hhmm) {
       const [h, m] = String(hhmm || "00:00").split(":").map(n => parseInt(n, 10) || 0);
@@ -472,14 +510,18 @@
       return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
     }
 
-    function getSlotsForDayAndDuration(dayObj, durationMin) {
+    function getSlotsForDayAndDuration(dayObj, durationMin, busyList) {
       if (!dayObj || dayObj.closed || !dayObj.schedule) return [];
       const startMin = timeToMinutes(dayObj.schedule.start);
       const endMin = timeToMinutes(dayObj.schedule.end);
       const dur = parseInt(durationMin, 10) || 30;
+      const busy = busyList || [];
       const slots = [];
       for (let t = startMin; t + dur <= endMin; t += 30) {
-        slots.push(minutesToTime(t));
+        const overlaps = busy.some(iv => t < iv.end && (t + dur) > iv.start);
+        if (!overlaps) {
+          slots.push(minutesToTime(t));
+        }
       }
       return slots;
     }
@@ -494,8 +536,12 @@
         d.setDate(now.getDate() + i);
         const dow = d.getDay();
         const schedule = WORK_SCHEDULE[dow] || null;
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        const dd = String(d.getDate()).padStart(2, "0");
         out.push({
           index: i,
+          isoDate: `${yyyy}-${mm}-${dd}`,
           closed: !schedule,
           schedule,
           topLabel: i === 0 ? "Azi" : (i === 1 ? "Mâine" : names[dow]),
@@ -516,7 +562,7 @@
         }
       }
       const pkg = PACKAGES.find(x => x.id === state.selectedPackageId) || PACKAGES[1];
-      const slots = getSlotsForDayAndDuration(dayObj, pkg.durationMin);
+      const slots = getSlotsForDayAndDuration(dayObj, pkg.durationMin, state.bookedIntervals);
       if (!slots.length) {
         state.selectedTimeSlot = null;
       } else if (!state.selectedTimeSlot || !slots.includes(state.selectedTimeSlot)) {
@@ -525,15 +571,95 @@
       return { dayObj, pkg, slots };
     }
 
-    function buildTidyCalUrl(baseUrl) {
+    async function refreshDayBookings(dayObj) {
+      const client = ensureSupabaseClient();
+      if (!client || !dayObj || dayObj.closed || !dayObj.isoDate) {
+        state.bookedIntervals = [];
+        renderAll();
+        return;
+      }
+      try {
+        const { data, error } = await client
+          .from("bookings")
+          .select("booking_time, duration_min")
+          .eq("booking_date", dayObj.isoDate)
+          .neq("status", "cancelled");
+        if (!error && Array.isArray(data)) {
+          state.bookedIntervals = data.map(row => {
+            const s = timeToMinutes(row.booking_time);
+            const dur = parseInt(row.duration_min, 10) || 30;
+            return { start: s, end: s + dur };
+          });
+        }
+      } catch (_e) {}
+      renderAll();
+    }
+
+    async function submitBookingToSupabase() {
+      if (state.submittingBooking) return;
+      const client = ensureSupabaseClient();
+      if (!client) {
+        return showToast("Nu s-a putut inițializa Supabase. Verifică conexiunea la internet.");
+      }
+
+      const { dayObj, pkg } = syncBookingSelection();
+      if (dayObj.closed || !state.selectedTimeSlot) {
+        return showToast("Selectează o zi deschisă și o oră disponibilă.");
+      }
+
+      const isLogged = !!(state.session && state.session.user);
+      if (!isLogged) {
+        openAuthModal();
+        return showToast("Intră în cont pentru a confirma programarea în Supabase.");
+      }
+
       const p = state.profile || {};
-      const email = (state.session && state.session.user && state.session.user.email) ? state.session.user.email : "";
-      const name = p.full_name || "";
-      const params = new URLSearchParams();
-      if (name) params.set("name", name);
-      if (email) params.set("email", email);
-      const q = params.toString();
-      return q ? `${baseUrl}${baseUrl.includes("?") ? "&" : "?"}${q}` : baseUrl;
+      const clientName = (p.full_name || state.session.user.user_metadata?.full_name || state.session.user.email || "Client").trim();
+      const clientPhone = (p.phone || state.session.user.user_metadata?.phone || "").trim();
+      const clientEmail = (state.session.user.email || "").trim();
+
+      state.submittingBooking = true;
+      renderAll();
+
+      try {
+        const { error: rpcError } = await client.rpc("create_booking", {
+          p_source: "pwa",
+          p_client_name: clientName,
+          p_client_phone: clientPhone,
+          p_client_email: clientEmail,
+          p_package_name: pkg.name,
+          p_price: pkg.price,
+          p_duration_min: pkg.durationMin,
+          p_booking_date: dayObj.isoDate,
+          p_booking_time: state.selectedTimeSlot
+        });
+
+        if (rpcError) {
+          const { error: insError } = await client.from("bookings").insert({
+            client_id: state.session.user.id,
+            source: "pwa",
+            client_name: clientName,
+            client_phone: clientPhone,
+            client_email: clientEmail,
+            package_name: pkg.name,
+            price: pkg.price,
+            duration_min: pkg.durationMin,
+            booking_date: dayObj.isoDate,
+            booking_time: state.selectedTimeSlot,
+            status: "confirmed"
+          });
+          if (insError) throw insError;
+        }
+
+        showToast(`Programare confirmată: ${pkg.name} • ${dayObj.dateLabel}, ${state.selectedTimeSlot}`);
+        await refreshDayBookings(dayObj);
+      } catch (err) {
+        const msg = err?.message || err?.details || "Eroare la salvarea programării în Supabase.";
+        showToast(msg);
+      } finally {
+        state.submittingBooking = false;
+        renderAll();
+      }
     }
 
     function copyClientBookingDetails() {
@@ -584,6 +710,10 @@
     function switchTab(tab) {
       document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `tab-${tab}`));
       document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.getAttribute("data-tab") === tab));
+      if (tab === "booking") {
+        const { dayObj } = syncBookingSelection();
+        refreshDayBookings(dayObj);
+      }
     }
 
     function openModal(id) { document.getElementById(id).classList.add("open"); }
@@ -594,7 +724,7 @@
       document.getElementById("toast-message").textContent = msg;
       el.classList.add("show");
       clearTimeout(window.__t);
-      window.__t = setTimeout(() => el.classList.remove("show"), 2600);
+      window.__t = setTimeout(() => el.classList.remove("show"), 3200);
     }
 
     function openAuthModal() {
@@ -618,7 +748,8 @@
     }
 
     async function submitAuthForm() {
-      if (!sb) return showToast("Conexiunea Supabase nu este disponibilă.");
+      const client = ensureSupabaseClient();
+      if (!client) return showToast("Conexiunea Supabase nu este disponibilă.");
       const email = document.getElementById("auth-email").value.trim();
       const password = document.getElementById("auth-password").value;
       if (!email || !password) return showToast("Introdu emailul și parola.");
@@ -626,12 +757,12 @@
       if (state.isSignupMode) {
         const fullName = document.getElementById("auth-fullname").value.trim() || "Client";
         const phone = document.getElementById("auth-phone").value.trim();
-        const { data, error } = await sb.auth.signUp({ email, password, options: { data: { full_name: fullName, phone } } });
+        const { data, error } = await client.auth.signUp({ email, password, options: { data: { full_name: fullName, phone } } });
         if (error) return showToast(error.message);
         closeModal("auth-modal");
         showToast(data.session ? "Cont creat și autentificat!" : "Cont creat! Verifică emailul dacă e cerută confirmarea.");
       } else {
-        const { error } = await sb.auth.signInWithPassword({ email, password });
+        const { error } = await client.auth.signInWithPassword({ email, password });
         if (error) return showToast(error.message);
         closeModal("auth-modal");
         showToast("Autentificare reușită!");
@@ -639,23 +770,25 @@
     }
 
     async function signOutSupabase() {
-      if (!sb) return;
-      await sb.auth.signOut();
+      const client = ensureSupabaseClient();
+      if (!client) return;
+      await client.auth.signOut();
       closeModal("auth-modal");
       showToast("Te-ai deconectat.");
     }
 
     async function loadUserData() {
-      if (!sb || !state.session || !state.session.user) {
+      const client = ensureSupabaseClient();
+      if (!client || !state.session || !state.session.user) {
         state.profile = null; state.visits = []; state.missions = []; state.vouchers = [];
         renderAll(); return;
       }
       const uid = state.session.user.id;
       const [pRes, vRes, mRes, voRes] = await Promise.all([
-        sb.from("profiles").select("*").eq("id", uid).single(),
-        sb.from("visits").select("*").eq("client_id", uid).order("created_at", { ascending: false }).limit(15),
-        sb.from("missions").select("*").eq("client_id", uid).order("id", { ascending: true }),
-        sb.from("vouchers").select("*").eq("client_id", uid).order("created_at", { ascending: false })
+        client.from("profiles").select("*").eq("id", uid).single(),
+        client.from("visits").select("*").eq("client_id", uid).order("created_at", { ascending: false }).limit(15),
+        client.from("missions").select("*").eq("client_id", uid).order("id", { ascending: true }),
+        client.from("vouchers").select("*").eq("client_id", uid).order("created_at", { ascending: false })
       ]);
       if (!pRes.error) state.profile = pRes.data;
       if (!vRes.error) state.visits = vRes.data || [];
@@ -666,8 +799,9 @@
     }
 
     async function loadAdminClients() {
-      if (!sb || !state.profile || state.profile.role !== "admin") return;
-      const { data, error } = await sb.from("profiles").select("id, full_name, role, qr_token, points, visits, active_subscription, subscription_until").order("created_at", { ascending: false });
+      const client = ensureSupabaseClient();
+      if (!client || !state.profile || state.profile.role !== "admin") return;
+      const { data, error } = await client.from("profiles").select("id, full_name, role, qr_token, points, visits, active_subscription, subscription_until").order("created_at", { ascending: false });
       if (error) return showToast(error.message);
       state.adminClients = data || [];
       const sel = document.getElementById("admin-client-select");
@@ -687,24 +821,26 @@
     }
 
     async function adminMarkVisitRpc() {
+      const client = ensureSupabaseClient();
       const clientId = document.getElementById("admin-client-select").value;
       const c = state.adminClients.find(x => x.id === clientId);
       if (!c || !c.qr_token) return showToast("Selectează un client.");
       const [service, priceStr] = document.getElementById("admin-service-select").value.split("|");
       const price = parseInt(priceStr, 10) || 0;
-      const { error } = await sb.rpc("admin_mark_visit", { p_token: c.qr_token, p_service: service, p_price: price });
+      const { error } = await client.rpc("admin_mark_visit", { p_token: c.qr_token, p_service: service, p_price: price });
       if (error) return showToast(error.message);
       showToast(`Vizită ${service} marcată (+${price} pct)!`);
       await loadUserData();
     }
 
     async function adminSetSubscriptionRpc() {
+      const client = ensureSupabaseClient();
       const clientId = document.getElementById("admin-client-select").value;
       if (!clientId) return showToast("Selectează un client.");
       const [subName, , daysStr] = document.getElementById("admin-sub-select").value.split("|");
       const isNone = subName === "NONE";
       const days = parseInt(daysStr, 10) || 30;
-      const { error } = await sb.rpc("admin_set_subscription", { p_client_id: clientId, p_subscription: isNone ? null : subName, p_days: isNone ? 0 : days });
+      const { error } = await client.rpc("admin_set_subscription", { p_client_id: clientId, p_subscription: isNone ? null : subName, p_days: isNone ? 0 : days });
       if (error) return showToast(error.message);
       showToast(isNone ? "Abonament dezactivat." : "Abonament activat!");
       await loadUserData();
@@ -737,14 +873,14 @@
       `).join("");
 
       document.getElementById("booking-days-strip").innerHTML = DAYS.map(d =>
-        `<button class="day-pill ${d.index === state.selectedDayIndex ? "selected" : ""}" ${d.closed ? "disabled" : ""} onclick="state.selectedDayIndex=${d.index};renderAll();"><small>${d.closed ? "Închis" : d.topLabel}</small><strong>${d.dateLabel}</strong></button>`
+        `<button class="day-pill ${d.index === state.selectedDayIndex ? "selected" : ""}" ${d.closed ? "disabled" : ""} onclick="state.selectedDayIndex=${d.index};state.selectedTimeSlot=null;refreshDayBookings(DAYS[${d.index}]);"><small>${d.closed ? "Închis" : d.topLabel}</small><strong>${d.dateLabel}</strong></button>`
       ).join("");
 
       document.getElementById("booking-slots-grid").innerHTML = slots.length
         ? slots.map(s =>
             `<button class="slot-btn ${s === state.selectedTimeSlot ? "selected" : ""}" onclick="state.selectedTimeSlot='${s}';renderAll();">${s}</button>`
           ).join("")
-        : `<div style="grid-column:1/-1; font-size:12px; color:var(--text-secondary);">Închis în ziua selectată (Luni și Marți salonul este închis).</div>`;
+        : `<div style="grid-column:1/-1; font-size:12px; color:var(--text-secondary);">Închis în ziua selectată sau fără ore libere.</div>`;
 
       document.getElementById("sum-package-text").textContent = `${pkg.name} (${pkg.price} lei • ${pkg.duration})`;
       document.getElementById("sum-datetime-text").textContent = (!activeDay.closed && state.selectedTimeSlot)
@@ -754,9 +890,9 @@
       const clientLabel = (p && p.full_name) ? `${p.full_name}${p.phone ? ` (${p.phone})` : ""}` : (isLogged ? (state.session.user.email || "Cont activ") : "Neautentificat");
       document.getElementById("sum-client-text").textContent = clientLabel;
 
-      const tidyLink = document.getElementById("tidycal-direct-link");
-      tidyLink.href = buildTidyCalUrl(pkg.url);
-      tidyLink.classList.toggle("disabled-link", activeDay.closed || !state.selectedTimeSlot);
+      const confirmBtn = document.getElementById("confirm-supabase-booking-btn");
+      confirmBtn.disabled = state.submittingBooking || activeDay.closed || !state.selectedTimeSlot;
+      confirmBtn.textContent = state.submittingBooking ? "Se trimite programarea..." : "Confirmă programarea";
 
       const avail = state.vouchers.filter(v => v.status === "available");
       document.getElementById("vouchers-available-list").innerHTML = avail.length
@@ -772,10 +908,11 @@
         return `<div class="card sub-card"><div class="sub-header"><div><span class="badge-zen">${sub.badge}</span><h2 style="margin:6px 0 0; font-size:18px; font-weight:800;">${sub.title}</h2></div><div class="sub-price">${sub.price}<small>${sub.period}</small></div></div><ul class="benefit-list">${sub.benefits.map(b => `<li><span class="check">✓</span><span>${b}</span></li>`).join("")}</ul><a href="https://wa.me/40728510009?text=${wa}" target="_blank" rel="noopener noreferrer" class="btn-primary">Solicită pe WhatsApp</a></div>`;
       }).join("");
 
+      const cardCode = getCardNumberForCurrentUser();
       document.getElementById("pass-role-badge").textContent = isAdmin ? "ADMIN" : "CLIENT";
       document.getElementById("profile-holder-name").textContent = (p && p.full_name) ? p.full_name : "Vizitator";
-      document.getElementById("pass-token-text").textContent = (p && p.qr_token) ? `TOKEN: ${p.qr_token}` : "Autentifică-te pentru token QR";
-      document.getElementById("modal-qr-token").textContent = (p && p.qr_token) ? p.qr_token : "Autentifică-te pentru token QR";
+      document.getElementById("pass-token-text").textContent = cardCode;
+      document.getElementById("modal-qr-token").textContent = cardCode;
       document.getElementById("profile-sub-status").textContent = (p && p.active_subscription) ? p.active_subscription : "Fără abonament activ";
       document.getElementById("stat-visits").textContent = p ? (p.visits || 0) : 0;
       document.getElementById("stat-points").textContent = p ? (p.points || 0) : 0;
@@ -787,22 +924,28 @@
         : `<div style="font-size:12px; color:var(--text-secondary);">Nu există vizite înregistrate încă.</div>`;
     }
 
+    let appInitialized = false;
     function initApp() {
+      if (appInitialized) return;
       renderAll();
       registerServiceWorkerSafe();
-      if (window.supabase && typeof window.supabase.createClient === "function") {
-        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-        sb.auth.getSession().then(({ data }) => {
+      const client = ensureSupabaseClient();
+      if (client) {
+        appInitialized = true;
+        const { dayObj } = syncBookingSelection();
+        refreshDayBookings(dayObj);
+        client.auth.getSession().then(({ data }) => {
           state.session = data.session;
           loadUserData();
         });
-        sb.auth.onAuthStateChange((_e, session) => {
+        client.auth.onAuthStateChange((_e, session) => {
           state.session = session;
           loadUserData();
         });
       }
     }
 
+    window.addEventListener("DOMContentLoaded", initApp);
     window.addEventListener("load", initApp);
   </script>
 </body>
