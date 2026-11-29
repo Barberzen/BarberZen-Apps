@@ -10,6 +10,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>BarberZen • Aplicație</title>
   <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..800;1,6..96,400..700&family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -54,17 +56,17 @@
     .card { background: var(--coal); border: 1px solid var(--rule-soft); border-radius: 6px; padding: 18px; margin-bottom: 14px; }
     .card h3 { font-family: var(--serif); font-weight: 500; font-size: 22px; margin: 0 0 6px; line-height: 1.1; }
     .card p { margin: 0 0 12px; color: var(--muted); }
-    .row2 { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--rule-soft); font-size: 15px; }
+    .row2 { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; padding: 9px 0; border-top: 1px solid var(--rule-soft); font-size: 15px; }
     .row2:first-of-type { border-top: 0; }
     .row2 span { color: var(--muted); }
     .shut { color: var(--muted); }
 
     /* card de membru */
-    .member { position: relative; border-radius: 10px; padding: 22px 20px 20px; background: var(--foil); color: var(--black); margin-bottom: 14px; overflow: hidden; }
+    .member { position: relative; border-radius: 10px; padding: 22px clamp(16px, 5vw, 20px) 20px; background: var(--foil); color: var(--black); margin-bottom: 14px; overflow: hidden; }
     .member::after { content: ""; position: absolute; inset: 6px; border: 1px solid rgba(11, 10, 8, 0.35); border-radius: 6px; pointer-events: none; }
     .member .m-brand { font-family: var(--serif); font-weight: 700; font-size: 22px; }
     .member .m-name { font-family: var(--serif); font-weight: 600; font-size: 30px; line-height: 1.05; margin: 26px 0 4px; word-break: break-word; }
-    .member .m-id { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 700; font-size: 15px; letter-spacing: 0.08em; }
+    .member .m-id { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 700; font-size: clamp(12px, 4.1vw, 16px); letter-spacing: 0.03em; white-space: nowrap; }
     .member .m-foot { display: flex; justify-content: space-between; gap: 12px; margin-top: 18px; font-weight: 700; font-size: 14px; }
     .member .m-foot div { display: grid; }
     .member .m-foot small { font-weight: 600; opacity: 0.8; font-size: 12px; }
@@ -229,8 +231,9 @@
     <!-- CARD -->
     <section id="tab-card" class="tab">
       <h1 class="page serif">Cardul meu</h1>
-      <p class="sub">Puncte, vouchere și istoricul vizitelor.</p>
+      <p class="sub">Puncte, vouchere și istoricul vizitelor. Punctele pentru o programare se adaugă automat în ziua următoare programării.</p>
       <div id="pass-box"></div>
+      <div id="sub-box"></div>
       <div class="stats">
         <div class="stat"><b id="st-visits">0</b><span>vizite</span></div>
         <div class="stat"><b id="st-points">0</b><span>puncte</span></div>
@@ -290,6 +293,7 @@
         <label class="field"><span>Client</span><select id="admin-client" class="in" onchange="onAdminClient()"></select></label>
         <div id="admin-client-info" class="card" style="display:none"></div>
         <h2 class="sec" style="margin-top:8px">Marchează o vizită</h2>
+        <p class="note" style="margin-bottom:12px">Clienții cu programare primesc punctele singuri, a doua zi. Folosește marcarea manuală doar pentru clienții veniți fără programare, ca să nu primească punctele de două ori.</p>
         <label class="field"><span>Serviciu</span>
           <select id="admin-service" class="in">
             <option value="Basic|35">Basic, 35 lei</option>
@@ -420,6 +424,9 @@ const durMin = () => (S.chosen ? PKG[S.pkg].min : 20);
 const activeDay = () => DAYS[S.day] || DAYS[0];
 const isAdmin = () => !!(S.profile && S.profile.role === "admin");
 const isLogged = () => !!(S.session && S.session.user);
+function subActive(p) { return !!(p && p.active_subscription && (!p.subscription_until || new Date(p.subscription_until) > new Date())); }
+function fmtDate(v) { return new Date(v).toLocaleDateString("ro-RO", { day: "numeric", month: "long", year: "numeric" }); }
+function daysLeft(v) { return Math.max(0, Math.ceil((new Date(v) - new Date()) / 86400000)); }
 
 function chainedSlots(iso, dur, busyList) {
   const y = +iso.slice(0, 4), m = +iso.slice(5, 7), d = +iso.slice(8, 10);
@@ -559,15 +566,19 @@ function renderAccount() {
   $("who").classList.toggle("on", logged);
   $("who").setAttribute("aria-label", logged ? "Contul meu" : "Intră în cont");
   $("nav-admin").style.display = isAdmin() ? "grid" : "none";
-  const sub = p && p.active_subscription ? p.active_subscription : "";
+  const sub = subActive(p) ? p.active_subscription : "";
   const memberHtml = logged
-    ? `<div class="member"><span class="m-badge">${isAdmin() ? "ADMIN" : "MEMBRU"}</span><div class="m-brand">BarberZen</div><div class="m-name">${esc((p && p.full_name) || S.session.user.email || "Membru")}</div><div class="m-id">${esc(cardCode() || "Număr în curs de generare")}</div><div class="m-foot"><div><small>Puncte</small>${p ? (p.points || 0) : 0}</div><div><small>Vizite</small>${p ? (p.visits || 0) : 0}</div><div style="text-align:right"><small>Abonament</small>${sub ? "Activ" : "Fără"}</div></div></div>`
+    ? `<div class="member"><span class="m-badge">${isAdmin() ? "ADMIN" : "MEMBRU"}</span><div class="m-brand">BarberZen</div><div class="m-name">${esc((p && p.full_name) || S.session.user.email || "Membru")}</div><div class="m-id">${esc(cardCode() || "Număr în curs de generare")}</div><div class="m-foot"><div><small>Puncte</small>${p ? (p.points || 0) : 0}</div><div><small>Vizite</small>${p ? (p.visits || 0) : 0}</div><div style="text-align:right"><small>Abonament</small>${sub ? (p.subscription_until ? "până la " + esc(new Date(p.subscription_until).toLocaleDateString("ro-RO")) : "Activ") : "Fără"}</div></div></div>`
     : `<div class="card"><h3>Cont BarberZen</h3><p>Intră în cont ca să faci programări rapid, să strângi puncte și să primești vouchere.</p><button class="btn foil" type="button" onclick="openAuth()">Intră sau creează cont</button></div>`;
   $("member-box").innerHTML = memberHtml;
   $("pass-box").innerHTML = logged ? memberHtml : `<div class="card"><p>Intră în cont ca să vezi cardul.</p><button class="btn foil" type="button" onclick="openAuth()">Intră în cont</button></div>`;
   $("st-visits").textContent = p ? (p.visits || 0) : 0;
   $("st-points").textContent = p ? (p.points || 0) : 0;
   $("st-sub").textContent = sub ? "Activ" : "-";
+  $("sub-box").innerHTML = !logged ? "" : sub
+    ? `<div class="card"><h3>${esc(sub)}</h3>${p.subscription_until ? `<div class="row2"><span>Valabil până la</span><strong>${esc(fmtDate(p.subscription_until))}</strong></div><div class="row2"><span>Zile rămase</span><strong>${daysLeft(p.subscription_until)}</strong></div>` : `<p>Abonament activ.</p>`}</div>`
+    : (p && p.subscription_until && new Date(p.subscription_until) <= new Date() && p.active_subscription
+        ? `<div class="card"><h3>Abonament expirat</h3><p>A expirat pe ${esc(fmtDate(p.subscription_until))}. Scrie-ne pe WhatsApp ca să-l reînnoim.</p></div>` : "");
   $("missions").innerHTML = S.missions.length ? S.missions.map((m) => `<div class="card mission"><div class="h"><span>${esc(m.title)}</span><span>${m.current || 0}/${m.target}</span></div><div class="track"><div class="fill" style="width:${Math.min(100, Math.round(((m.current || 0) / Math.max(1, m.target || 1)) * 100))}%"></div></div></div>`).join("") : `<p class="note">Nu ai misiuni încă.</p>`;
   const av = S.vouchers.filter((v) => v.status === "available");
   $("vouchers").innerHTML = av.length ? av.map((v) => `<div class="item"><div class="t">${esc(v.title)}</div><button class="code" type="button" data-code="${esc(v.code)}" onclick="toast('Cod: ' + this.dataset.code)">${esc(v.code)}</button></div>`).join("") : `<p class="note">Nu ai vouchere disponibile.</p>`;
@@ -631,6 +642,7 @@ async function loadUser() {
   const c = client();
   if (!c || !isLogged()) { S.profile = null; S.visits = []; S.missions = []; S.vouchers = []; renderAccount(); return; }
   const uid = S.session.user.id;
+  try { await c.rpc("bz_award_past_bookings"); } catch (_e) { /* funcția lipsește până rulezi SQL-ul */ }
   const r = await Promise.all([
     c.from("profiles").select("*").eq("id", uid).single(),
     c.from("visits").select("*").eq("client_id", uid).order("created_at", { ascending: false }).limit(15),
@@ -712,7 +724,7 @@ function onAdminClient() {
   const x = S.clients.find((q) => q.id === $("admin-client").value), box = $("admin-client-info");
   if (!x) { box.style.display = "none"; return; }
   box.style.display = "block";
-  box.innerHTML = `<div class="row2"><span>Număr card</span><strong>${esc(x.card_number || "-")}</strong></div><div class="row2"><span>Abonament</span><strong>${esc(x.active_subscription || "Fără abonament")}</strong></div>${x.subscription_until ? `<div class="row2"><span>Valabil până la</span><strong>${esc(new Date(x.subscription_until).toLocaleDateString("ro-RO"))}</strong></div>` : ""}`;
+  box.innerHTML = `<div class="row2"><span>Număr card</span><strong>${esc(x.card_number || "-")}</strong></div><div class="row2"><span>Abonament</span><strong>${esc(x.active_subscription || "Fără abonament")}</strong></div>${x.subscription_until && x.active_subscription ? `<div class="row2"><span>Valabil până la</span><strong>${esc(fmtDate(x.subscription_until))} (${daysLeft(x.subscription_until)} zile)</strong></div>` : ""}`;
 }
 async function adminMarkVisit() {
   const c = client(), x = S.clients.find((q) => q.id === $("admin-client").value);
