@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0A0B0E" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="BarberZen" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>BarberZen • Aplicație Mobilă București</title>
@@ -432,8 +433,22 @@
   <script>
     const SUPABASE_URL = "https://vietdqcdjvkzuvzgzulw.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_ao60EdgD6Y9GmuRYHow1uA_Crd1q72V";
+    // Unele medii (iframe/preview/browsere integrate) interceptează fetch și nu pot clona obiecte Headers
+    function bzSafeFetch(input, init) {
+      init = init || {};
+      if (typeof Headers !== "undefined" && init.headers instanceof Headers) {
+        const plain = {};
+        init.headers.forEach((v, k) => { plain[k] = v; });
+        init = Object.assign({}, init, { headers: plain });
+      }
+      if (typeof Request !== "undefined" && input instanceof Request) input = input.url;
+      return fetch(input, init);
+    }
     let sb = null;
     let deferredInstallPrompt = null;
+    const CALENDAR_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxwVkVJxzpp3MX1YGxcxSydLER3tJeioKSfmlRYXY9Gy9li5-ZxihPjx3rqLOH6ygvg3w/exec";
+    let bookingReqId = 0;
+    function esc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 
     const WORK_SCHEDULE = {
       0: { start: "10:00", end: "18:00" },
@@ -459,8 +474,8 @@
     ];
 
     const SUBSCRIPTIONS = [
-      { id: "lunar-modern", title: "Abonament Lunar Modern", price: "160 lei", period: "/ lună", badge: "4x Modern", benefits: ["4 ședințe din pachetul Modern incluse pe lună", "Programare prioritară la Strada Silvia nr. 9", "Valabil Miercuri – Duminică"] },
-      { id: "zen-6-luni", title: "Abonament Zen 6 Luni", price: "2100 lei", period: "/ 6 luni", badge: "24 ședințe", benefits: ["24 ședințe incluse pe durata a 6 luni", "Întreținere constantă la salon", "Activare din panoul Admin"] }
+      { id: "lunar-modern", title: "Abonament Lunar Modern", price: "160 lei", period: "/ lună", badge: "4x Modern", benefits: ["4 ședințe din pachetul Modern incluse pe lună", "Programare prioritară la Strada Silvia nr. 9", "Valabil Miercuri – Vineri"] },
+      { id: "zen-6-luni", title: "Abonament Zen 6 Luni", price: "2100 lei", period: "/ 6 luni", badge: "24 ședințe", benefits: ["24 ședințe incluse pe durata a 6 luni", "Întreținere constantă la salon", "Valabil Miercuri – Duminica"] }
     ];
 
     const state = {
@@ -471,7 +486,7 @@
 
     function ensureSupabaseClient() {
       if (!sb && window.supabase && typeof window.supabase.createClient === "function") {
-        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { global: { fetch: bzSafeFetch } });
       }
       return sb;
     }
@@ -510,18 +525,26 @@
       return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
     }
 
+    function minutesNowIfToday(isoDate) {
+      const n = new Date();
+      const iso = `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`;
+      return iso === isoDate ? n.getHours()*60 + n.getMinutes() + 15 : 0;
+    }
+
     function getSlotsForDayAndDuration(dayObj, durationMin, busyList) {
       if (!dayObj || dayObj.closed || !dayObj.schedule) return [];
       const startMin = timeToMinutes(dayObj.schedule.start);
       const endMin = timeToMinutes(dayObj.schedule.end);
       const dur = parseInt(durationMin, 10) || 30;
-      const busy = busyList || [];
+      const minStart = minutesNowIfToday(dayObj.isoDate);
+      const busy = (busyList || []).slice().sort((a, b) => a.start - b.start);
       const slots = [];
-      for (let t = startMin; t + dur <= endMin; t += 30) {
-        const overlaps = busy.some(iv => t < iv.end && (t + dur) > iv.start);
-        if (!overlaps) {
-          slots.push(minutesToTime(t));
-        }
+      let t = startMin;
+      while (t + dur <= endMin) {
+        const hit = busy.find(iv => t < iv.end && (t + dur) > iv.start);
+        if (hit) { t = hit.end; continue; }
+        if (t >= minStart) slots.push(minutesToTime(t));
+        t += 20;
       }
       return slots;
     }
@@ -535,7 +558,8 @@
         const d = new Date(now);
         d.setDate(now.getDate() + i);
         const dow = d.getDay();
-        const schedule = WORK_SCHEDULE[dow] || null;
+        let schedule = WORK_SCHEDULE[dow] || null;
+        if (i === 0 && schedule && now.getHours()*60 + now.getMinutes() + 35 > timeToMinutes(schedule.end)) schedule = null;
         const yyyy = d.getFullYear();
         const mm = String(d.getMonth() + 1).padStart(2, "0");
         const dd = String(d.getDate()).padStart(2, "0");
@@ -550,7 +574,7 @@
       }
       return out;
     }
-    const DAYS = getDays();
+    let DAYS = getDays();
 
     function syncBookingSelection() {
       let dayObj = DAYS[state.selectedDayIndex] || DAYS[0];
@@ -571,28 +595,38 @@
       return { dayObj, pkg, slots };
     }
 
-    async function refreshDayBookings(dayObj) {
-      const client = ensureSupabaseClient();
-      if (!client || !dayObj || dayObj.closed || !dayObj.isoDate) {
-        state.bookedIntervals = [];
-        renderAll();
-        return;
-      }
+    async function fetchGoogleCalendarBusy(isoDateStr) {
+      if (!CALENDAR_WEBHOOK_URL || !isoDateStr) return [];
       try {
-        const { data, error } = await client
-          .from("bookings")
-          .select("booking_time, duration_min")
-          .eq("booking_date", dayObj.isoDate)
-          .neq("status", "cancelled");
-        if (!error && Array.isArray(data)) {
-          state.bookedIntervals = data.map(row => {
-            const s = timeToMinutes(row.booking_time);
-            const dur = parseInt(row.duration_min, 10) || 30;
-            return { start: s, end: s + dur };
-          });
-        }
-      } catch (_e) {}
+        const res = await fetch(`${CALENDAR_WEBHOOK_URL}?date=${encodeURIComponent(isoDateStr)}`);
+        if (!res.ok) return [];
+        const json = await res.json();
+        if (!json || !json.ok || !Array.isArray(json.busy)) return [];
+        return json.busy.map(i => { const s = timeToMinutes(i.start), e = timeToMinutes(i.end); return e > s ? { start: s, end: e } : null; }).filter(Boolean);
+      } catch (_e) { return []; }
+    }
+
+    async function refreshDayBookings(dayObj) {
+      const reqId = ++bookingReqId;
+      if (!dayObj || dayObj.closed || !dayObj.isoDate) { state.bookedIntervals = []; renderAll(); return; }
+      const gcalP = fetchGoogleCalendarBusy(dayObj.isoDate);
+      let dbBusy = [];
+      const client = ensureSupabaseClient();
+      if (client) {
+        try {
+          const { data, error } = await client.from("bookings").select("booking_time, duration_min").eq("booking_date", dayObj.isoDate).neq("status", "cancelled");
+          if (!error && Array.isArray(data)) dbBusy = data.map(r => { const st = timeToMinutes(r.booking_time); return { start: st, end: st + (parseInt(r.duration_min, 10) || 30) }; });
+        } catch (_e) {}
+      }
+      const gcalBusy = await gcalP;
+      if (reqId !== bookingReqId) return;
+      state.bookedIntervals = [...gcalBusy, ...dbBusy];
       renderAll();
+    }
+
+    function selectDay(i) {
+      state.selectedDayIndex = i; state.selectedTimeSlot = null;
+      renderAll(); refreshDayBookings(DAYS[i]);
     }
 
     async function submitBookingToSupabase() {
@@ -635,6 +669,8 @@
         });
 
         if (rpcError) {
+          const missingFn = rpcError.code === "PGRST202" || /could not find the function/i.test(rpcError.message || "");
+          if (!missingFn) throw rpcError;
           const { error: insError } = await client.from("bookings").insert({
             client_id: state.session.user.id,
             source: "pwa",
@@ -655,6 +691,7 @@
         await refreshDayBookings(dayObj);
       } catch (err) {
         const msg = err?.message || err?.details || "Eroare la salvarea programării în Supabase.";
+        refreshDayBookings(dayObj);
         showToast(msg);
       } finally {
         state.submittingBooking = false;
@@ -805,10 +842,12 @@
       if (error) return showToast(error.message);
       state.adminClients = data || [];
       const sel = document.getElementById("admin-client-select");
+      const prevSel = sel.value;
       sel.innerHTML = `<option value="">Selectează un client...</option>` + state.adminClients.map(c =>
-        `<option value="${c.id}">${c.full_name || "Client"} • ${c.visits || 0} vizite • ${c.points || 0} pct</option>`
+        `<option value="${c.id}">${esc(c.full_name || "Client")} • ${c.visits || 0} vizite • ${c.points || 0} pct</option>`
       ).join("");
-      if (state.adminClients.length) sel.value = state.adminClients[0].id;
+      if (prevSel && state.adminClients.some(c => c.id === prevSel)) sel.value = prevSel;
+      else if (state.adminClients.length) sel.value = state.adminClients[0].id;
       onAdminClientChange();
     }
 
@@ -817,7 +856,7 @@
       const c = state.adminClients.find(x => x.id === id);
       const info = document.getElementById("admin-selected-info");
       if (!c) { info.textContent = ""; return; }
-      info.innerHTML = `Token QR: <strong>${c.qr_token}</strong><br/>Abonament: <strong>${c.active_subscription || "Fără abonament activ"}</strong>`;
+      info.innerHTML = `Token QR: <strong>${esc(c.qr_token)}</strong><br/>Abonament: <strong>${esc(c.active_subscription || "Fără abonament activ")}</strong>`;
     }
 
     async function adminMarkVisitRpc() {
@@ -847,6 +886,13 @@
     }
 
     function renderAll() {
+      const strip = document.getElementById("booking-days-strip");
+      const x = strip ? strip.scrollLeft : 0;
+      renderAllInner();
+      if (strip) strip.scrollLeft = x;
+    }
+
+    function renderAllInner() {
       const isLogged = !!(state.session && state.session.user);
       const p = state.profile;
       const isAdmin = !!(p && p.role === "admin");
@@ -873,7 +919,7 @@
       `).join("");
 
       document.getElementById("booking-days-strip").innerHTML = DAYS.map(d =>
-        `<button class="day-pill ${d.index === state.selectedDayIndex ? "selected" : ""}" ${d.closed ? "disabled" : ""} onclick="state.selectedDayIndex=${d.index};state.selectedTimeSlot=null;refreshDayBookings(DAYS[${d.index}]);"><small>${d.closed ? "Închis" : d.topLabel}</small><strong>${d.dateLabel}</strong></button>`
+        `<button class="day-pill ${d.index === state.selectedDayIndex ? "selected" : ""}" ${d.closed ? "disabled" : ""} onclick="selectDay(${d.index})"><small>${d.closed ? "Închis" : d.topLabel}</small><strong>${d.dateLabel}</strong></button>`
       ).join("");
 
       document.getElementById("booking-slots-grid").innerHTML = slots.length
@@ -896,11 +942,11 @@
 
       const avail = state.vouchers.filter(v => v.status === "available");
       document.getElementById("vouchers-available-list").innerHTML = avail.length
-        ? avail.map(v => `<div class="card voucher-item"><div><strong>${v.title}</strong></div><button class="voucher-code-badge" onclick="showToast('Cod: ${v.code}')">${v.code}</button></div>`).join("")
+        ? avail.map(v => `<div class="card voucher-item"><div><strong>${esc(v.title)}</strong></div><button class="voucher-code-badge" data-code="${esc(v.code)}" onclick="showToast('Cod: ' + this.dataset.code)">${esc(v.code)}</button></div>`).join("")
         : `<div class="card" style="font-size:12px; color:var(--text-secondary);">Nu ai vouchere disponibile.</div>`;
 
       document.getElementById("missions-container").innerHTML = state.missions.length
-        ? state.missions.map(m => `<div class="mission-item"><div class="mission-head"><strong>${m.title}</strong><span>${m.current}/${m.target}</span></div><div class="progress-track"><div class="progress-fill zen" style="width:${Math.min(100, Math.round(((m.current||0)/Math.max(1,m.target||1))*100))}%;"></div></div></div>`).join("")
+        ? state.missions.map(m => `<div class="mission-item"><div class="mission-head"><strong>${esc(m.title)}</strong><span>${m.current}/${m.target}</span></div><div class="progress-track"><div class="progress-fill zen" style="width:${Math.min(100, Math.round(((m.current||0)/Math.max(1,m.target||1))*100))}%;"></div></div></div>`).join("")
         : `<div style="font-size:12px; color:var(--text-secondary);">Nu există misiuni asignate.</div>`;
 
       document.getElementById("subscriptions-list").innerHTML = SUBSCRIPTIONS.map(sub => {
@@ -920,7 +966,7 @@
       document.getElementById("admin-section").style.display = isAdmin ? "block" : "none";
 
       document.getElementById("profile-history-list").innerHTML = state.visits.length
-        ? state.visits.map(v => `<div class="history-row"><div><strong>${v.service}</strong><div style="font-size:11px; color:var(--text-secondary);">${v.created_at ? new Date(v.created_at).toLocaleDateString("ro-RO") : ""}</div></div><strong style="color:var(--copper);">${v.price ? `${v.price} lei` : ""}</strong></div>`).join("")
+        ? state.visits.map(v => `<div class="history-row"><div><strong>${esc(v.service)}</strong><div style="font-size:11px; color:var(--text-secondary);">${v.created_at ? new Date(v.created_at).toLocaleDateString("ro-RO") : ""}</div></div><strong style="color:var(--copper);">${v.price ? `${v.price} lei` : ""}</strong></div>`).join("")
         : `<div style="font-size:12px; color:var(--text-secondary);">Nu există vizite înregistrate încă.</div>`;
     }
 
@@ -940,10 +986,19 @@
         });
         client.auth.onAuthStateChange((_e, session) => {
           state.session = session;
-          loadUserData();
+          setTimeout(loadUserData, 0);
         });
       }
     }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState !== "visible") return;
+      const prev = DAYS[0] && DAYS[0].isoDate;
+      DAYS = getDays();
+      if (prev !== DAYS[0].isoDate) { state.selectedDayIndex = 0; state.selectedTimeSlot = null; }
+      const { dayObj } = syncBookingSelection();
+      refreshDayBookings(dayObj);
+    });
 
     window.addEventListener("DOMContentLoaded", initApp);
     window.addEventListener("load", initApp);
