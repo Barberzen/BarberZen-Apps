@@ -2,1201 +2,804 @@
 <html lang="ro">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0A0B0E" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B0A08" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="BarberZen" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>BarberZen • Aplicație Mobilă București</title>
+  <title>BarberZen • Aplicație</title>
   <link rel="manifest" href="./manifest.json" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..800;1,6..96,400..700&family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg-canvas: #060709;
-      --bg-shell: #0A0B0E;
-      --bg-card: #111318;
-      --bg-input: #0D0F14;
-      --border-subtle: rgba(255, 255, 255, 0.08);
-      --border-copper: rgba(212, 154, 90, 0.36);
-      --copper: #D49A5A;
-      --copper-bright: #E7B780;
-      --copper-dark: #B57A3D;
-      --zen: #2DD4BF;
-      --zen-soft: rgba(45, 212, 191, 0.14);
-      --text-primary: #F4F5F7;
-      --text-secondary: #9CA3AF;
-      --text-muted: #6B7280;
-      --radius-xl: 24px;
-      --radius-lg: 18px;
-      --radius-md: 14px;
-      --radius-sm: 10px;
-      --radius-pill: 9999px;
-      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --black: #0B0A08; --coal: #151210; --coal-2: #1E1A16;
+      --gold: #D4AF5F; --gold-hi: #EBCF8C;
+      --foil: linear-gradient(135deg, #EBCF8C 0%, #C9A04A 48%, #DDB968 100%);
+      --text: #F1EADD; --muted: #B3A894;
+      --rule: rgba(212, 175, 95, 0.32); --rule-soft: rgba(212, 175, 95, 0.16);
+      --err: #E58B7B; --ok: #8FD3A0;
+      --serif: "Bodoni Moda", "Cardo", "Gelasio", Georgia, serif;
+      --sans: "Hanken Grotesk", "DM Sans", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
     }
-
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body {
-      margin: 0; padding: 0;
-      background-color: var(--bg-canvas); color: var(--text-primary);
-      font-family: var(--font-sans); line-height: 1.45;
-      overflow-x: hidden; min-height: 100%;
-    }
+    html, body { margin: 0; background: var(--black); color: var(--text); font-family: var(--sans); font-size: 16px; line-height: 1.5; }
+    button { font: inherit; color: inherit; }
+    :focus-visible { outline: 3px solid var(--gold-hi); outline-offset: 2px; border-radius: 6px; }
+    .app { max-width: 480px; margin: 0 auto; min-height: 100dvh; position: relative; border-left: 1px solid var(--rule-soft); border-right: 1px solid var(--rule-soft); }
+    .serif { font-family: var(--serif); font-weight: 500; letter-spacing: -0.01em; line-height: 1.05; }
 
-    .phone-viewport {
-      width: 100%; max-width: 430px; min-height: 100dvh; margin: 0 auto;
-      background-color: var(--bg-shell);
-      background-image:
-        radial-gradient(circle at 86% 2%, rgba(212, 154, 90, 0.18) 0%, transparent 45%),
-        radial-gradient(circle at 12% 18%, rgba(45, 212, 191, 0.08) 0%, transparent 40%);
-      position: relative; padding-bottom: 104px;
-    }
+    header.bar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; padding: calc(env(safe-area-inset-top) + 12px) 18px 12px; background: rgba(11, 10, 8, 0.97); border-bottom: 1px solid var(--rule-soft); }
+    .brand { font-family: var(--serif); font-weight: 600; font-size: 24px; color: var(--gold-hi); }
+    .who { min-width: 44px; height: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid var(--rule); background: transparent; font-weight: 700; font-size: 14px; cursor: pointer; color: var(--gold-hi); }
+    .who.on { background: var(--foil); color: var(--black); border-color: transparent; }
 
-    @media (min-width: 480px) {
-      body { padding: 18px 12px; }
-      .phone-viewport {
-        min-height: calc(100dvh - 36px); border-radius: 36px;
-        border: 1px solid var(--border-subtle);
-      }
-    }
+    main { padding: 22px 18px calc(150px + env(safe-area-inset-bottom)); }
+    .tab { display: none; }
+    .tab.active { display: block; }
+    h1.page { font-size: 34px; margin: 0 0 6px; }
+    .sub { color: var(--muted); margin: 0 0 22px; }
+    h2.sec { font-family: var(--serif); font-weight: 500; font-size: 24px; margin: 30px 0 12px; line-height: 1.1; }
 
-    .app-header {
-      position: sticky; top: 0; z-index: 30;
-      padding: 14px 18px 12px;
-      background: rgba(10, 11, 14, 0.9); backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border-subtle);
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    }
+    .btn { display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 50px; padding: 0 22px; border-radius: 4px; border: 1px solid var(--gold); background: transparent; font-weight: 700; font-size: 16px; color: var(--gold-hi); cursor: pointer; text-decoration: none; }
+    .btn:hover { background: rgba(212, 175, 95, 0.12); }
+    .btn.foil { background: var(--foil); color: var(--black); border-color: transparent; }
+    .btn.foil:hover { filter: brightness(1.08); background: var(--foil); }
+    .btn.sm { min-height: 40px; width: auto; padding: 0 14px; font-size: 14px; }
+    .btn.danger { border-color: var(--err); color: var(--err); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; filter: none; }
+    .card { background: var(--coal); border: 1px solid var(--rule-soft); border-radius: 6px; padding: 18px; margin-bottom: 14px; }
+    .card h3 { font-family: var(--serif); font-weight: 500; font-size: 22px; margin: 0 0 6px; line-height: 1.1; }
+    .card p { margin: 0 0 12px; color: var(--muted); }
+    .row2 { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--rule-soft); font-size: 15px; }
+    .row2:first-of-type { border-top: 0; }
+    .row2 span { color: var(--muted); }
+    .shut { color: var(--muted); }
 
-    .brand-name { font-size: 14px; font-weight: 800; letter-spacing: 0.08em; }
-    .brand-name span.accent { color: var(--copper); }
-    .status-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--zen); font-weight: 600; }
-    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--zen); }
+    /* card de membru */
+    .member { position: relative; border-radius: 10px; padding: 22px 20px 20px; background: var(--foil); color: var(--black); margin-bottom: 14px; overflow: hidden; }
+    .member::after { content: ""; position: absolute; inset: 6px; border: 1px solid rgba(11, 10, 8, 0.35); border-radius: 6px; pointer-events: none; }
+    .member .m-brand { font-family: var(--serif); font-weight: 700; font-size: 22px; }
+    .member .m-name { font-family: var(--serif); font-weight: 600; font-size: 30px; line-height: 1.05; margin: 26px 0 4px; word-break: break-word; }
+    .member .m-id { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 700; font-size: 15px; letter-spacing: 0.08em; }
+    .member .m-foot { display: flex; justify-content: space-between; gap: 12px; margin-top: 18px; font-weight: 700; font-size: 14px; }
+    .member .m-foot div { display: grid; }
+    .member .m-foot small { font-weight: 600; opacity: 0.8; font-size: 12px; }
+    .member .m-badge { position: absolute; top: 20px; right: 20px; font-weight: 800; font-size: 12px; border: 1px solid var(--black); border-radius: 99px; padding: 2px 10px; z-index: 1; }
 
-    .pill-btn {
-      border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--text-primary);
-      font-family: inherit; font-size: 11px; font-weight: 700; padding: 7px 11px;
-      border-radius: var(--radius-pill); cursor: pointer;
-    }
-    .pill-btn.copper { background: linear-gradient(135deg, var(--copper-bright), var(--copper)); color: #090A0D; border-color: transparent; }
+    .next-when { font-family: var(--serif); font-weight: 500; font-size: 30px; line-height: 1.05; color: var(--gold-hi); margin: 2px 0 4px; }
 
-    .tab-panel { display: none; padding: 18px; }
-    .tab-panel.active { display: block; }
-    .section-gap { margin-top: 20px; }
-    .page-heading { margin: 0 0 4px; font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
-    .page-subtitle { margin: 0; font-size: 13px; color: var(--text-secondary); }
-    .section-title { margin: 0 0 12px; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; }
-    .section-tag { font-size: 11px; font-weight: 700; color: var(--copper); text-transform: uppercase; letter-spacing: 0.08em; }
+    /* servicii */
+    .svc { display: grid; gap: 10px; }
+    .svc-row { display: grid; grid-template-columns: 1fr auto; gap: 2px 14px; align-items: baseline; width: 100%; text-align: left; background: var(--coal); border: 1px solid var(--rule-soft); border-radius: 6px; padding: 14px 16px; cursor: pointer; }
+    .svc-row[aria-checked="true"] { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); background: var(--coal-2); }
+    .svc-name { font-family: var(--serif); font-weight: 600; font-size: 21px; line-height: 1.1; }
+    .svc-price { font-family: var(--serif); font-weight: 600; font-size: 21px; color: var(--gold-hi); }
+    .svc-meta { grid-column: 1 / -1; color: var(--muted); font-size: 14px; }
+    .tag { display: inline-block; margin-left: 8px; padding: 2px 9px; border: 1px solid var(--gold); border-radius: 99px; color: var(--gold-hi); font-family: var(--sans); font-weight: 700; font-size: 11px; vertical-align: middle; }
 
-    .card {
-      background: linear-gradient(165deg, rgba(22, 25, 34, 0.92), rgba(17, 19, 24, 0.96));
-      border: 1px solid var(--border-subtle); border-radius: var(--radius-xl); padding: 16px;
-    }
-    .card-copper {
-      background: linear-gradient(155deg, rgba(212, 154, 90, 0.12), rgba(17, 19, 24, 0.96));
-      border: 1px solid var(--border-copper); border-radius: var(--radius-xl); padding: 18px;
-    }
-
-    .input-field, .select-field {
-      width: 100%; background: var(--bg-input); border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md); padding: 11px 13px; color: var(--text-primary);
-      font-family: inherit; font-size: 13px; margin-bottom: 10px;
-    }
-
-    .btn-primary {
-      width: 100%; border: none; border-radius: var(--radius-md); padding: 13px 16px;
-      background: linear-gradient(135deg, var(--copper-bright) 0%, var(--copper) 100%);
-      color: #090A0D; font-family: inherit; font-size: 14px; font-weight: 800;
-      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none;
-    }
-    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
-
-    .btn-secondary {
-      width: 100%; border: 1px solid var(--border-subtle); border-radius: var(--radius-md);
-      padding: 12px 15px; background: rgba(255, 255, 255, 0.04); color: var(--text-primary);
-      font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
-      display: inline-flex; align-items: center; justify-content: center; gap: 7px; text-decoration: none;
-    }
-
-    .btn-zen {
-      width: 100%; border: 1px solid rgba(45, 212, 191, 0.35); border-radius: var(--radius-md);
-      padding: 12px 15px; background: var(--zen-soft); color: var(--zen);
-      font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
-      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-    }
-
-    .progress-track { width: 100%; height: 9px; background: rgba(255, 255, 255, 0.08); border-radius: var(--radius-pill); overflow: hidden; }
-    .progress-fill { height: 100%; border-radius: var(--radius-pill); background: linear-gradient(90deg, var(--copper-dark), var(--copper-bright)); }
-    .progress-fill.zen { background: linear-gradient(90deg, #14B8A6, var(--zen)); }
-
-    .package-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 14px; margin-bottom: 10px; cursor: pointer; }
-    .package-card.selected { background: rgba(212, 154, 90, 0.1); border-color: var(--copper); }
-    .package-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .package-name { font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 7px; }
-    .badge-pop { font-size: 10px; font-weight: 800; text-transform: uppercase; padding: 2px 7px; border-radius: var(--radius-pill); background: rgba(212, 154, 90, 0.2); color: var(--copper); }
-    .badge-zen { font-size: 10px; font-weight: 800; text-transform: uppercase; padding: 2px 7px; border-radius: var(--radius-pill); background: var(--zen-soft); color: var(--zen); }
-    .package-price { font-size: 16px; font-weight: 800; color: var(--copper); text-align: right; }
-    .package-duration { display: block; font-size: 11px; font-weight: 500; color: var(--text-secondary); }
-    .package-desc { margin: 6px 0 0; font-size: 12px; color: var(--text-secondary); }
-
-    .cal-wrap { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 12px; }
     .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-    .cal-title { font-size: 14px; font-weight: 800; }
-    .cal-nav { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border-subtle); background: rgba(255,255,255,0.05); color: var(--text-primary); font-size: 15px; cursor: pointer; font-family: inherit; }
-    .cal-nav:disabled { opacity: 0.25; cursor: not-allowed; }
+    .cal-title { font-weight: 700; }
+    .cal-nav { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--rule); background: transparent; font-size: 22px; line-height: 1; cursor: pointer; color: var(--gold-hi); }
+    .cal-nav:disabled { opacity: 0.25; }
     .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
-    .cal-dow { text-align: center; font-size: 10px; font-weight: 700; color: var(--text-muted); padding-bottom: 4px; }
-    .cal-cell { aspect-ratio: 1 / 1; border-radius: 10px; border: 1px solid transparent; background: transparent; color: var(--text-muted); font-family: inherit; font-size: 13px; display: flex; align-items: center; justify-content: center; padding: 0; }
-    .cal-cell.open { background: rgba(255,255,255,0.05); border-color: var(--border-subtle); color: var(--text-primary); font-weight: 700; cursor: pointer; }
-    .cal-cell.closed { color: var(--text-muted); opacity: 0.4; text-decoration: line-through; }
-    .cal-cell.today { border-color: var(--zen); }
-    .cal-cell.selected { background: var(--copper); border-color: var(--copper); color: #090A0D; font-weight: 800; }
-    .cal-note { margin-top: 8px; font-size: 11px; color: var(--text-secondary); }
-    .days-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; }
-    .day-pill { border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--text-primary); border-radius: var(--radius-md); padding: 9px 12px; min-width: 74px; text-align: center; cursor: pointer; flex-shrink: 0; font-family: inherit; }
-    .day-pill.selected { background: var(--copper); color: #090A0D; border-color: var(--copper); font-weight: 800; }
-    .day-pill:disabled { opacity: 0.35; cursor: not-allowed; }
-    .day-pill small { display: block; font-size: 10px; opacity: 0.8; }
-    .day-pill strong { display: block; font-size: 12px; margin-top: 2px; }
+    .cal-dow { text-align: center; font-size: 12px; font-weight: 700; color: var(--muted); }
+    .cal-cell { aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; font-size: 15px; border: 1px solid transparent; background: transparent; color: #7C7365; padding: 0; }
+    .cal-cell.open { border-color: var(--rule); color: var(--text); font-weight: 700; cursor: pointer; }
+    .cal-cell.today { text-decoration: underline; text-underline-offset: 4px; }
+    .cal-cell.sel { background: var(--foil); border-color: transparent; color: var(--black); }
+    .cal-cell.shutd { text-decoration: line-through; opacity: 0.5; }
+    .ruler-h { margin: 24px 0 8px; font-family: var(--serif); font-weight: 500; font-size: 22px; }
+    .ruler-h small { font-family: var(--sans); font-size: 14px; color: var(--muted); margin-left: 8px; }
+    .hr { display: grid; grid-template-columns: 52px 1fr; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--rule-soft); }
+    .hr-h { font-family: var(--serif); font-weight: 500; font-size: 28px; color: var(--gold); line-height: 1; }
+    .hr-s { display: flex; flex-wrap: wrap; gap: 8px; }
+    .hr-s em { font-style: normal; font-size: 14px; color: var(--muted); }
+    .slot { min-height: 44px; min-width: 68px; border-radius: 4px; border: 1px solid var(--gold); background: transparent; font-weight: 700; font-size: 16px; cursor: pointer; color: var(--gold-hi); padding: 0 12px; }
+    .slot[aria-pressed="true"] { background: var(--foil); border-color: transparent; color: var(--black); }
+    .note { color: var(--muted); margin: 0; }
 
-    .slots-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
-    .slot-btn { border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--text-primary); border-radius: var(--radius-sm); padding: 9px 4px; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .slot-btn.selected { background: var(--copper); color: #090A0D; border-color: var(--copper); font-weight: 800; }
+    /* bara de confirmare */
+    .confirm { position: fixed; left: 50%; transform: translateX(-50%); width: min(100%, 480px); bottom: calc(68px + env(safe-area-inset-bottom)); z-index: 15; padding: 12px 18px; background: rgba(21, 18, 16, 0.98); border-top: 1px solid var(--rule); display: none; align-items: center; gap: 12px; }
+    .confirm.show { display: flex; }
+    .confirm div { flex: 1; min-width: 0; }
+    .confirm b { display: block; font-size: 15px; line-height: 1.25; }
+    .confirm span { display: block; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .confirm .btn { width: auto; }
 
-    .summary-line { display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-bottom: 6px; gap: 10px; }
-    .summary-line span:first-child { color: var(--text-secondary); }
-    .summary-line strong { text-align: right; }
-    .action-stack { display: flex; flex-direction: column; gap: 9px; margin-top: 12px; }
-    .quick-contact-row { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    nav.tabs { position: fixed; left: 50%; transform: translateX(-50%); width: min(100%, 480px); bottom: 0; z-index: 20; display: flex; background: var(--black); border-top: 1px solid var(--rule); padding-bottom: env(safe-area-inset-bottom); }
+    nav.tabs button { flex: 1; display: grid; justify-items: center; gap: 2px; padding: 9px 2px 8px; min-height: 64px; background: none; border: 0; color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; }
+    nav.tabs button svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    nav.tabs button.active { color: var(--gold-hi); }
+    nav.tabs button.active svg { stroke-width: 2.2; }
+    #nav-admin { display: none; }
 
-    .voucher-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
-    .voucher-code-badge { border: 1px dashed var(--border-copper); background: rgba(212, 154, 90, 0.12); color: var(--copper-bright); font-family: var(--font-mono); font-size: 12px; font-weight: 700; padding: 8px 11px; border-radius: var(--radius-sm); cursor: pointer; }
-    .mission-item { margin-bottom: 14px; }
-    .mission-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; margin-bottom: 6px; gap: 8px; }
+    /* câmpuri */
+    .field { display: block; margin: 0 0 12px; }
+    .field > span { display: block; font-size: 14px; font-weight: 700; margin: 0 0 5px; }
+    .in, select.in { width: 100%; min-height: 50px; padding: 0 14px; border: 1px solid var(--rule); border-radius: 4px; font: inherit; font-size: 16px; background: var(--coal); color: var(--text); }
+    .in:focus { border-color: var(--gold-hi); outline: none; box-shadow: 0 0 0 1px var(--gold-hi); }
+    .check { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0 0 12px; }
+    .check input { width: 22px; height: 22px; accent-color: #C9A04A; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-    .sub-card { margin-bottom: 14px; }
-    .sub-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-    .sub-price { font-size: 20px; font-weight: 800; color: var(--copper); text-align: right; white-space: nowrap; }
-    .sub-price small { display: block; font-size: 11px; font-weight: 500; color: var(--text-secondary); }
-    .benefit-list { list-style: none; padding: 0; margin: 12px 0 14px; font-size: 12px; }
-    .benefit-list li { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; color: #D1D5DB; }
-    .benefit-list li span.check { color: var(--zen); font-weight: 800; }
+    /* progres */
+    .track { height: 8px; background: var(--rule-soft); border-radius: 99px; overflow: hidden; margin-top: 8px; }
+    .fill { height: 100%; background: var(--foil); border-radius: 99px; }
+    .mission { margin-bottom: 14px; }
+    .mission .h { display: flex; justify-content: space-between; gap: 10px; font-weight: 600; }
+    .code { display: inline-block; border: 1px dashed var(--gold); border-radius: 4px; padding: 6px 12px; font-family: ui-monospace, Menlo, monospace; font-weight: 700; color: var(--gold-hi); background: transparent; cursor: pointer; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .stat { border: 1px solid var(--rule-soft); border-radius: 6px; padding: 14px 10px; text-align: center; background: var(--coal); }
+    .stat b { display: block; font-family: var(--serif); font-weight: 600; font-size: 30px; color: var(--gold-hi); line-height: 1; margin-bottom: 4px; }
+    .stat span { font-size: 13px; color: var(--muted); }
 
-    .bz-pass-card {
-      background: linear-gradient(135deg, #181C26 0%, #0E1016 55%, #1A1613 100%);
-      border: 1px solid var(--border-copper); border-radius: var(--radius-xl); padding: 18px; cursor: pointer;
-    }
-    .pass-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
-    .pass-tier { font-size: 10px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; padding: 4px 9px; border-radius: var(--radius-sm); background: rgba(212, 154, 90, 0.16); border: 1px solid var(--border-copper); color: var(--copper); }
-    .pass-serial { font-family: var(--font-mono); font-size: 16px; font-weight: 700; letter-spacing: 0.14em; margin-bottom: 16px; color: var(--copper-bright); }
-    .pass-bottom { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
-    .card-logo-box {
-      width: 62px; height: 62px; background: #12151C; border: 1px solid var(--border-copper);
-      border-radius: 14px; padding: 4px; display: flex; align-items: center; justify-content: center;
-      flex-shrink: 0; overflow: hidden; color: var(--copper); font-weight: 800;
-    }
-    .card-logo-img { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; display: block; }
+    /* abonamente */
+    .plan { border: 1px solid var(--rule); border-radius: 6px; padding: 22px 20px; margin-bottom: 14px; background: var(--coal); }
+    .plan.hot { border-color: var(--gold); background: linear-gradient(180deg, #221C13 0%, var(--coal) 70%); }
+    .plan h3 { font-family: var(--serif); font-weight: 500; font-size: 28px; margin: 0; line-height: 1.05; }
+    .plan .price { font-family: var(--serif); font-weight: 600; font-size: 34px; color: var(--gold-hi); margin: 4px 0 0; line-height: 1.1; }
+    .plan .price small { font-family: var(--sans); font-weight: 500; font-size: 14px; color: var(--muted); }
+    .stamps { display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: 6px; margin: 16px 0; max-width: calc(var(--cols) * 34px); }
+    .stamps i { aspect-ratio: 1; border-radius: 50%; border: 1px solid var(--gold); opacity: 0.6; }
+    .stamps i:first-child { background: var(--foil); border-color: transparent; opacity: 1; }
+    .plan ul { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 8px; }
+    .plan li { padding-left: 18px; position: relative; }
+    .plan li::before { content: ""; position: absolute; left: 0; top: 11px; width: 8px; height: 1px; background: var(--gold); box-shadow: 0 0 0 0.5px var(--gold); }
 
-    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; margin: 16px 0; }
-    .stat-box { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 12px 6px; }
-    .stat-val { font-size: 19px; font-weight: 800; }
-    .stat-val.gold { color: var(--copper); }
-    .stat-lbl { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+    /* admin */
+    .seg { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--rule); border-radius: 4px; margin: 0 0 20px; overflow: hidden; }
+    .seg button { min-height: 46px; background: transparent; border: 0; font-weight: 700; font-size: 14px; color: var(--muted); cursor: pointer; }
+    .seg button.on { background: var(--foil); color: var(--black); }
+    .apane { display: none; }
+    .apane.on { display: block; }
+    .day-h { margin: 22px 0 8px; font-family: var(--serif); font-weight: 500; font-size: 20px; color: var(--gold-hi); text-transform: capitalize; }
+    .item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--rule-soft); border-radius: 6px; background: var(--coal); margin-bottom: 8px; }
+    .item .t { font-weight: 700; }
+    .item .m { color: var(--muted); font-size: 14px; }
+    .item a { color: var(--gold-hi); }
 
-    .history-row { padding: 11px 0; border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .history-row:last-child { border-bottom: none; }
-
-    .input-field { color-scheme: dark; }
-    .quick-contact-row > div { min-width: 0; }
-    .break-lbl { display: block; font-size: 11px; color: var(--text-secondary); margin: 0 0 4px; }
-    .break-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border-subtle); font-size: 12px; }
-    .break-item:last-child { border-bottom: none; }
-    .admin-box {
-      background: linear-gradient(155deg, rgba(45, 212, 191, 0.11), rgba(17, 19, 24, 0.96));
-      border: 1px solid rgba(45, 212, 191, 0.38); border-radius: var(--radius-xl); padding: 16px; margin-top: 16px;
-    }
-
-    .bottom-nav {
-      position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
-      width: calc(100% - 24px); max-width: 406px;
-      background: rgba(18, 20, 26, 0.94); backdrop-filter: blur(16px);
-      border: 1px solid var(--border-subtle); border-radius: var(--radius-pill);
-      padding: 6px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; z-index: 35;
-    }
-    @media (min-width: 480px) { .bottom-nav { bottom: 24px; } }
-
-    .nav-item {
-      border: none; background: transparent; color: var(--text-secondary);
-      border-radius: var(--radius-pill); padding: 8px 4px;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      font-family: inherit; font-size: 10px; font-weight: 600; cursor: pointer;
-    }
-    .nav-item.active { background: linear-gradient(135deg, var(--copper-bright), var(--copper)); color: #090A0D; font-weight: 800; }
-
-    .modal-overlay {
-      display: none; position: fixed; inset: 0; background: rgba(4, 5, 7, 0.84);
-      backdrop-filter: blur(8px); z-index: 60; align-items: center; justify-content: center; padding: 18px;
-    }
-    .modal-overlay.open { display: flex; }
-    .modal-card {
-      width: 100%; max-width: 390px; max-height: 86dvh; overflow-y: auto;
-      background: var(--bg-card); border: 1px solid var(--border-copper); border-radius: var(--radius-xl); padding: 20px;
-    }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .modal-title { margin: 0; font-size: 18px; font-weight: 800; }
-    .close-btn { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border-subtle); background: rgba(255,255,255,0.06); color: var(--text-primary); font-size: 15px; cursor: pointer; }
-
-    .toast-box {
-      position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
-      background: #1A1E28; border: 1px solid var(--border-copper); color: var(--text-primary);
-      padding: 10px 16px; border-radius: var(--radius-pill); font-size: 12px; font-weight: 700;
-      z-index: 80; display: none; align-items: center; gap: 8px;
-    }
-    .toast-box.show { display: flex; }
+    /* modale */
+    .overlay { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.78); display: none; align-items: flex-end; justify-content: center; }
+    .overlay.open { display: flex; }
+    .sheet { width: min(100%, 480px); background: var(--coal); border: 1px solid var(--rule); border-bottom: 0; border-radius: 14px 14px 0 0; padding: 22px 20px calc(24px + env(safe-area-inset-bottom)); max-height: 92dvh; overflow-y: auto; }
+    .sheet-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .sheet-h h2 { font-family: var(--serif); font-weight: 500; font-size: 28px; margin: 0; line-height: 1.05; }
+    .x { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--rule); background: transparent; color: var(--gold-hi); font-size: 18px; cursor: pointer; }
+    .link { background: none; border: 0; color: var(--gold-hi); text-decoration: underline; text-underline-offset: 4px; padding: 12px 0; min-height: 44px; cursor: pointer; font-weight: 600; width: 100%; }
+    .toast { position: fixed; left: 50%; transform: translate(-50%, 20px); bottom: calc(150px + env(safe-area-inset-bottom)); z-index: 70; width: min(92%, 440px); background: var(--gold-hi); color: var(--black); padding: 12px 16px; border-radius: 6px; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
   </style>
 </head>
 <body>
-  <div class="phone-viewport" id="app-root">
-    <header class="app-header">
-      <div>
-        <div class="brand-name">BARBER<span class="accent">ZEN</span></div>
-        <div class="status-pill"><span class="status-dot"></span><span id="header-status-text">Str. Silvia 9 • Live</span></div>
-      </div>
-      <button id="auth-header-btn" class="pill-btn copper" onclick="openAuthModal()">Cont</button>
-    </header>
+<div class="app">
+  <header class="bar">
+    <span class="brand">BarberZen</span>
+    <button id="who" class="who" type="button" onclick="openAuth()">Cont</button>
+  </header>
 
-    <div id="toast-box" class="toast-box" role="status" aria-live="polite">
-      <span class="status-dot"></span><span id="toast-message">Notificare</span>
-    </div>
+  <main>
+    <!-- ACASĂ -->
+    <section id="tab-home" class="tab active">
+      <h1 class="page serif" id="hello">Bună!</h1>
+      <p class="sub" id="hello-sub">Strada Silvia nr. 9, București</p>
 
-    <main id="tab-home" class="tab-panel active">
-      <h1 class="page-heading">Salut, <span id="home-first-name">Client</span></h1>
-      <p class="page-subtitle">Programare fără așteptare • Strada Silvia nr. 9, București</p>
+      <div id="member-box"></div>
 
-      <div id="guest-auth-card" class="card-copper section-gap">
-        <span class="section-tag">Cont &amp; Sincronizare Cloud</span>
-        <h2 style="margin:6px 0 6px; font-size:18px; font-weight:800;">Autentifică-te sau creează un cont nou</h2>
-        <p style="margin:0 0 12px; font-size:12px; color:var(--text-secondary);">
-          Intră cu contul tău sau fă-ți cont nou pentru a-ți salva vizitele, punctele și abonamentul.
-        </p>
-        <button class="btn-primary" onclick="openAuthModal()">Logare / Creare cont</button>
+      <div class="card" aria-live="polite">
+        <h3>Prima oră liberă</h3>
+        <div id="next-when" class="next-when">Caut...</div>
+        <p id="next-meta">Verific calendarul salonului.</p>
+        <button id="next-btn" class="btn foil" type="button" disabled>Rezervă această oră</button>
       </div>
 
-      <div class="card section-gap">
-        <span class="section-tag" style="color:var(--zen);">Instalare pe Telefon</span>
-        <h2 style="margin:4px 0 6px; font-size:17px; font-weight:800;">Descarcă / Instalează pe ecran</h2>
-        <p id="pwa-install-hint" style="margin:0 0 12px; font-size:12px; color:var(--text-secondary);">
-          Apasă butonul de mai jos pentru a instala aplicația pe telefon (fără Play Store / App Store).
-        </p>
-        <button id="install-pwa-btn" class="btn-primary" onclick="triggerInstallPwa()">Instalează aplicația</button>
-      </div>
-
-      <div class="card section-gap">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <div>
-            <span class="section-tag" style="color:var(--zen);">Club BarberZen</span>
-            <h2 style="margin:4px 0 4px; font-size:17px; font-weight:800;">Puncte &amp; Abonament</h2>
-            <p id="home-sub-summary" style="margin:0; font-size:12px; color:var(--text-secondary);">Fără abonament activ</p>
-          </div>
-          <div style="text-align:right;">
-            <div id="home-points-val" style="font-size:20px; font-weight:800; color:var(--copper);">0</div>
-            <div style="font-size:11px; color:var(--text-secondary);">puncte</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="card section-gap">
-        <div class="section-title" style="margin-bottom:8px;">
-          <span>Program de lucru</span><span class="section-tag" style="color:var(--zen);">Str. Silvia nr. 9</span>
-        </div>
-        <div id="home-schedule-list" style="font-size:12px; color:#D1D5DB;"></div>
-      </div>
-    </main>
-
-    <main id="tab-booking" class="tab-panel">
-      <h1 class="page-heading">Programează-te</h1>
-      <p class="page-subtitle">Alege pachetul, ziua și ora pentru programarea în Supabase.</p>
-      <div class="section-gap" id="booking-packages-list"></div>
-      <div class="section-gap">
-        <div id="booking-days-strip" class="cal-wrap"></div>
-        <div id="booking-slots-grid" class="slots-grid"></div>
-      </div>
-      <div class="card-copper section-gap">
-        <div class="summary-line"><span>Pachet:</span><strong id="sum-package-text">Modern (50 lei • 30 min)</strong></div>
-        <div class="summary-line"><span>Data &amp; ora:</span><strong id="sum-datetime-text">-</strong></div>
-        <div class="summary-line"><span>Client:</span><strong id="sum-client-text">Neautentificat</strong></div>
-        <div class="action-stack">
-          <button id="confirm-supabase-booking-btn" type="button" class="btn-primary" onclick="submitBookingToSupabase()">Confirmă programarea</button>
-        
-          <div class="quick-contact-row">
-            <a href="tel:+40728510009" class="btn-secondary">Sună (0728 510 009)</a>
-            <a id="booking-wa-link" href="https://wa.me/40728510009" target="_blank" rel="noopener noreferrer" class="btn-secondary">WhatsApp</a>
-          </div>
-        </div>
-      </div>
-    </main>
-
-    <main id="tab-vouchers" class="tab-panel">
-      <h1 class="page-heading">Vouchere &amp; Misiuni</h1>
-      <p class="page-subtitle">Codurile și misiunile tale salvate în Supabase.</p>
-      <div class="section-gap" id="vouchers-available-list"></div>
-      <div class="card section-gap" id="missions-container"></div>
-    </main>
-
-    <main id="tab-subscriptions" class="tab-panel">
-      <h1 class="page-heading">Abonamente</h1>
-      <p class="page-subtitle">Valabile la Strada Silvia nr. 9 • Activate de Admin.</p>
-      <div class="section-gap" id="subscriptions-list"></div>
-    </main>
-
-    <main id="tab-profile" class="tab-panel">
-      <h1 class="page-heading">Profil</h1>
-      <p class="page-subtitle">Cardul tău digital BarberZen Pass și istoricul vizitelor.</p>
-
-      <div class="bz-pass-card section-gap" onclick="openQrModal()">
-        <div class="pass-top">
-          <div style="font-size:11px; font-weight:800; letter-spacing:0.16em; color:var(--copper);">BARBERZEN PASS</div>
-          <span id="pass-role-badge" class="pass-tier">CLIENT</span>
-        </div>
-        <div id="pass-token-text" class="pass-serial">BZEN 8394 8495 8475</div>
-        <div class="pass-bottom">
-          <div>
-            <div id="profile-holder-name" style="font-size:15px; font-weight:800;">Vizitator</div>
-            <div id="profile-sub-status" style="font-size:11px; color:var(--zen); margin-top:2px;">Fără abonament activ</div>
-          </div>
-          <div class="card-logo-box">
-            <img src="./Logo.jpeg" alt="Logo BarberZen" class="card-logo-img" onerror="this.style.display='none'; this.parentElement.textContent='BZ';" />
-          </div>
-        </div>
-      </div>
-
-      <div class="stats-grid">
-        <div class="stat-box"><div id="stat-visits" class="stat-val">0</div><div class="stat-lbl">vizite</div></div>
-        <div class="stat-box"><div id="stat-points" class="stat-val gold">0</div><div class="stat-lbl">puncte</div></div>
-        <div class="stat-box"><div id="stat-sub-days" class="stat-val">-</div><div class="stat-lbl">abonament</div></div>
+      <div class="card" id="install-card">
+        <h3>Pune aplicația pe ecran</h3>
+        <p>Se deschide direct de pe telefon, fără magazin de aplicații.</p>
+        <button class="btn" type="button" onclick="installPwa()">Instalează aplicația</button>
       </div>
 
       <div class="card">
-        <div class="section-title" style="margin-bottom:6px;"><span>Istoric vizite</span><span class="section-tag">Supabase</span></div>
-        <div id="profile-history-list"><div style="font-size:12px; color:var(--text-secondary);">Nu există vizite înregistrate încă.</div></div>
-      </div>
-
-      <section id="admin-section" class="admin-box" style="display:none;">
-        <span class="section-tag" style="color:var(--zen);">Panou Administrator BarberZen</span>
-        <h2 style="margin:6px 0 12px; font-size:18px; font-weight:800;">Gestionare Clienți &amp; Abonamente</h2>
-        <button class="btn-secondary" style="margin-bottom:10px;" onclick="loadAdminClients()">Reîncarcă lista de clienți</button>
-        <select id="admin-client-select" class="select-field" onchange="onAdminClientChange()">
-          <option value="">Selectează un client...</option>
-        </select>
-        <div id="admin-selected-info" style="font-size:12px; color:var(--text-secondary); margin-bottom:12px;"></div>
-        <select id="admin-service-select" class="select-field">
-          <option value="Basic|35">Basic — 35 lei (20 min)</option>
-          <option value="Modern|50" selected>Modern — 50 lei (30 min)</option>
-          <option value="Premium|75">Premium — 75 lei (40 min)</option>
-          <option value="Ultimate|100">Ultimate — 100 lei (50 min)</option>
-        </select>
-        <button class="btn-zen" style="margin-bottom:14px;" onclick="adminMarkVisitRpc()">Marchează vizită + puncte (RPC)</button>
-        <select id="admin-sub-select" class="select-field">
-          <option value="Abonament Lunar Modern (4x Modern)|160|30">Abonament Lunar Modern — 4x Modern (160 lei / 30 zile)</option>
-          <option value="Abonament Zen 6 Luni (24 ședințe)|2100|180">Abonament Zen 6 Luni — 24 ședințe (2100 lei / 180 zile)</option>
-          <option value="NONE|0|0">Dezactivează abonamentul activ</option>
-        </select>
-        <button class="btn-primary" onclick="adminSetSubscriptionRpc()">Actualizează abonamentul clientului</button>
-
-        <div style="margin-top:22px; padding-top:16px; border-top:1px solid var(--border-subtle);">
-          <span class="section-tag" style="color:var(--zen);">Pauză / Calendar blocat</span>
-          <p style="margin:6px 0 12px; font-size:12px; color:var(--text-secondary);">Intervalul ales se blochează automat pe site și în aplicație.</p>
-          <div class="quick-contact-row">
-            <div><label class="break-lbl" for="break-date-from">De la data</label><input id="break-date-from" type="date" class="input-field" /></div>
-            <div><label class="break-lbl" for="break-date-to">Până la data</label><input id="break-date-to" type="date" class="input-field" /></div>
-          </div>
-          <label style="display:flex; align-items:center; gap:8px; font-size:12px; margin-bottom:10px;"><input id="break-all-day" type="checkbox" onchange="toggleBreakAllDay()" /> Toată ziua</label>
-          <div class="quick-contact-row">
-            <div><label class="break-lbl" for="break-time-from">De la ora</label><input id="break-time-from" type="time" step="300" value="13:00" class="input-field" /></div>
-            <div><label class="break-lbl" for="break-time-to">Până la ora</label><input id="break-time-to" type="time" step="300" value="14:00" class="input-field" /></div>
-          </div>
-          <input id="break-reason" type="text" class="input-field" maxlength="80" placeholder="Motiv (opțional) — ex: pauză de masă" />
-          <button class="btn-zen" onclick="adminAddBreak()">Blochează intervalul</button>
-          <div id="admin-breaks-list" style="margin-top:12px;"></div>
-        </div>
-
-        <div style="margin-top:22px; padding-top:16px; border-top:1px solid var(--border-subtle);">
-          <span class="section-tag" style="color:var(--zen);">Programări clienți</span>
-          <p style="margin:6px 0 12px; font-size:12px; color:var(--text-secondary);">Programările viitoare, de pe site și din aplicație. Ștergerea o elimină din Supabase și din Google Calendar.</p>
-          <button class="btn-secondary" style="margin-bottom:6px;" onclick="loadAdminBookings()">Reîncarcă programările</button>
-          <div id="admin-bookings-list"></div>
-        </div>
-      </section>
-    </main>
-
-    <nav class="bottom-nav" aria-label="Navigare principală">
-      <button class="nav-item active" data-tab="home" onclick="switchTab('home')">Acasă</button>
-      <button class="nav-item" data-tab="booking" onclick="switchTab('booking')">Programează</button>
-      <button class="nav-item" data-tab="vouchers" onclick="switchTab('vouchers')">Vouchere</button>
-      <button class="nav-item" data-tab="subscriptions" onclick="switchTab('subscriptions')">Abonamente</button>
-      <button class="nav-item" data-tab="profile" onclick="switchTab('profile')">Profil</button>
-    </nav>
-
-    <div id="auth-modal" class="modal-overlay" role="dialog" aria-modal="true">
-      <div class="modal-card">
-        <div class="modal-head">
-          <h3 id="auth-modal-title" class="modal-title">Autentificare BarberZen</h3>
-          <button class="close-btn" onclick="closeModal('auth-modal')">✕</button>
-        </div>
-        <div id="auth-logged-in-box" style="display:none; margin-bottom:14px;">
-          <p style="margin:0 0 10px; font-size:12px; color:var(--zen);">Logat ca: <strong id="auth-current-email"></strong></p>
-          <button class="btn-secondary" onclick="signOutSupabase()">Deconectare</button>
-        </div>
-        <div id="auth-form-box">
-          <input id="auth-fullname" type="text" class="input-field" placeholder="Nume complet (la cont nou)" style="display:none;" />
-          <input id="auth-phone" type="tel" class="input-field" placeholder="Telefon (opțional, la cont nou)" style="display:none;" />
-          <input id="auth-email" type="email" class="input-field" placeholder="Email" />
-          <input id="auth-password" type="password" class="input-field" placeholder="Parolă" />
-          <button id="auth-submit-btn" class="btn-primary" onclick="submitAuthForm()">Intră în cont</button>
-          <button id="auth-toggle-mode-btn" class="btn-secondary" style="margin-top:8px;" onclick="toggleAuthMode()">Nu ai cont? Creează cont nou</button>
+        <h3>Program</h3>
+        <div class="row2"><span>Miercuri – Sâmbătă</span><strong>10:00 – 21:00</strong></div>
+        <div class="row2"><span>Duminică</span><strong>10:00 – 18:00</strong></div>
+        <div class="row2"><span class="shut">Luni – Marți</span><strong class="shut">Închis</strong></div>
+        <div style="display:grid;gap:10px;margin-top:14px">
+          <a class="btn" href="tel:+40728510009">Sună: 0728 510 009</a>
+          <a class="btn" href="https://maps.app.goo.gl/CHY3ZP2wNWtMAAyr8?g_st=ipc" target="_blank" rel="noopener noreferrer">Deschide în Google Maps</a>
         </div>
       </div>
-    </div>
+    </section>
 
-    <div id="qr-modal" class="modal-overlay" role="dialog" aria-modal="true">
-      <div class="modal-card" style="text-align:center;">
-        <div class="modal-head" style="text-align:left;">
-          <h3 class="modal-title">BarberZen Pass</h3>
-          <button class="close-btn" onclick="closeModal('qr-modal')">✕</button>
-        </div>
-        <img src="./Logo.jpeg" alt="Logo BarberZen" style="width:92px; height:92px; object-fit:cover; border-radius:16px; border:1px solid var(--border-copper); margin:8px auto 12px; display:block;" onerror="this.style.display='none';" />
-        <div id="modal-qr-token" style="font-family:var(--font-mono); font-size:16px; font-weight:700; color:var(--copper); margin:12px 0 16px;"></div>
-        <button class="btn-primary" onclick="closeModal('qr-modal')">Închide</button>
+    <!-- REZERVĂ -->
+    <section id="tab-book" class="tab">
+      <h1 class="page serif">Rezervă o oră</h1>
+      <p class="sub">Serviciul, ziua, ora. Confirmarea vine pe email.</p>
+      <div id="svc-list" class="svc" role="radiogroup" aria-label="Serviciu"></div>
+      <h2 class="sec">Ziua</h2>
+      <div id="cal"></div>
+      <div class="ruler-h" id="hours-title">Orele libere</div>
+      <div id="slots" aria-live="polite"></div>
+    </section>
+
+    <!-- CARD -->
+    <section id="tab-card" class="tab">
+      <h1 class="page serif">Cardul meu</h1>
+      <p class="sub">Puncte, vouchere și istoricul vizitelor.</p>
+      <div id="pass-box"></div>
+      <div class="stats">
+        <div class="stat"><b id="st-visits">0</b><span>vizite</span></div>
+        <div class="stat"><b id="st-points">0</b><span>puncte</span></div>
+        <div class="stat"><b id="st-sub">-</b><span>abonament</span></div>
       </div>
-    </div>
+      <h2 class="sec">Misiuni</h2>
+      <div id="missions"></div>
+      <h2 class="sec">Vouchere</h2>
+      <div id="vouchers"></div>
+      <h2 class="sec">Vizite</h2>
+      <div id="history"></div>
+    </section>
+
+    <!-- ABONAMENTE -->
+    <section id="tab-subs" class="tab">
+      <h1 class="page serif">Abonamente</h1>
+      <p class="sub">Vii des? Plătești mai puțin pe ședință. Se activează la salon, după ce ne scrii. Fiecare cerc este o ședință.</p>
+      <article class="plan">
+        <h3>Lunar Modern</h3>
+        <p class="price">160 lei <small>pe lună</small></p>
+        <div class="stamps" style="--cols:4" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <ul>
+          <li>4 tunsori Modern pe lună, adică 40 lei în loc de 50</li>
+          <li>Programare prioritară</li>
+          <li>Valabil de miercuri până vineri</li>
+        </ul>
+        <a class="btn" target="_blank" rel="noopener noreferrer" href="https://wa.me/40728510009?text=Salut%20BarberZen!%20Doresc%20abonamentul%20Lunar%20Modern%20(160%20lei%20%2F%20lun%C4%83).">Cere pe WhatsApp</a>
+      </article>
+      <article class="plan hot">
+        <h3>Zen 6 luni</h3>
+        <p class="price">2.100 lei <small>pentru 6 luni</small></p>
+        <div class="stamps" style="--cols:8" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <ul>
+          <li>Întreținere săptămânală, 24 de ședințe</li>
+          <li>Include pachetul Ultimate, adică 87,50 lei pe ședință în loc de 100</li>
+        </ul>
+        <a class="btn foil" target="_blank" rel="noopener noreferrer" href="https://wa.me/40728510009?text=Salut%20BarberZen!%20Doresc%20abonamentul%20Zen%206%20Luni%20(2100%20lei).">Cere pe WhatsApp</a>
+      </article>
+    </section>
+
+    <!-- ADMIN -->
+    <section id="tab-admin" class="tab">
+      <h1 class="page serif">Panou admin</h1>
+      <p class="sub">Programări, clienți și pauze. Modificările se văd imediat pe site, în aplicație și în Google Calendar.</p>
+      <div class="seg" role="tablist" aria-label="Secțiuni admin">
+        <button type="button" class="on" data-a="bookings" role="tab">Programări</button>
+        <button type="button" data-a="clients" role="tab">Clienți</button>
+        <button type="button" data-a="breaks" role="tab">Pauze</button>
+      </div>
+
+      <div id="a-bookings" class="apane on">
+        <button class="btn" type="button" onclick="loadAdminBookings()">Reîncarcă programările</button>
+        <div id="admin-bookings"></div>
+      </div>
+
+      <div id="a-clients" class="apane">
+        <label class="field"><span>Client</span><select id="admin-client" class="in" onchange="onAdminClient()"></select></label>
+        <div id="admin-client-info" class="card" style="display:none"></div>
+        <h2 class="sec" style="margin-top:8px">Marchează o vizită</h2>
+        <label class="field"><span>Serviciu</span>
+          <select id="admin-service" class="in">
+            <option value="Basic|35">Basic, 35 lei</option>
+            <option value="Modern|50" selected>Modern, 50 lei</option>
+            <option value="Premium|75">Premium, 75 lei</option>
+            <option value="Ultimate|100">Ultimate, 100 lei</option>
+          </select>
+        </label>
+        <button class="btn foil" type="button" onclick="adminMarkVisit()">Marchează vizita și punctele</button>
+        <h2 class="sec">Abonament</h2>
+        <label class="field"><span>Abonament</span>
+          <select id="admin-sub" class="in">
+            <option value="Abonament Lunar Modern (4x Modern)|160|30">Lunar Modern, 160 lei, 30 de zile</option>
+            <option value="Abonament Zen 6 Luni (24 ședințe)|2100|180">Zen 6 luni, 2100 lei, 180 de zile</option>
+            <option value="NONE|0|0">Dezactivează abonamentul</option>
+          </select>
+        </label>
+        <button class="btn" type="button" onclick="adminSetSub()">Actualizează abonamentul</button>
+      </div>
+
+      <div id="a-breaks" class="apane">
+        <div class="two">
+          <label class="field"><span>De la data</span><input id="br-from" type="date" class="in" /></label>
+          <label class="field"><span>Până la data</span><input id="br-to" type="date" class="in" /></label>
+        </div>
+        <label class="check"><input id="br-all" type="checkbox" onchange="toggleAllDay()" /> Toată ziua</label>
+        <div class="two">
+          <label class="field"><span>De la ora</span><input id="br-t1" type="time" class="in" value="14:00" /></label>
+          <label class="field"><span>Până la ora</span><input id="br-t2" type="time" class="in" value="15:00" /></label>
+        </div>
+        <label class="field"><span>Motiv (opțional)</span><input id="br-reason" type="text" class="in" placeholder="Pauză de masă" /></label>
+        <button class="btn foil" type="button" onclick="adminAddBreak()">Blochează intervalul</button>
+        <h2 class="sec">Pauze active</h2>
+        <div id="admin-breaks"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="confirm" class="confirm">
+    <div><b id="cf-title">-</b><span id="cf-sub">Alege ziua și ora</span></div>
+    <button id="cf-btn" class="btn foil sm" type="button" onclick="submitBooking()" disabled>Confirmă</button>
   </div>
 
-  <script>
-    const SUPABASE_URL = "https://vietdqcdjvkzuvzgzulw.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_ao60EdgD6Y9GmuRYHow1uA_Crd1q72V";
-    // Unele medii (iframe/preview/browsere integrate) interceptează fetch și nu pot clona obiecte Headers
-    function bzSafeFetch(input, init) {
-      init = init || {};
-      if (typeof Headers !== "undefined" && init.headers instanceof Headers) {
-        const plain = {};
-        init.headers.forEach((v, k) => { plain[k] = v; });
-        init = Object.assign({}, init, { headers: plain });
-      }
-      if (typeof Request !== "undefined" && input instanceof Request) input = input.url;
-      return fetch(input, init);
+  <nav class="tabs" aria-label="Navigare principală">
+    <button type="button" class="active" data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Acasă</button>
+    <button type="button" data-tab="book"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Rezervă</button>
+    <button type="button" data-tab="card"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 11h18"/></svg>Card</button>
+    <button type="button" data-tab="subs"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Abonamente</button>
+    <button type="button" id="nav-admin" data-tab="admin"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/></svg>Admin</button>
+  </nav>
+</div>
+
+<div id="auth" class="overlay" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+  <div class="sheet">
+    <div class="sheet-h"><h2 id="auth-title">Intră în cont</h2><button class="x" type="button" onclick="closeAuth()" aria-label="Închide">✕</button></div>
+    <div id="auth-in" style="display:none">
+      <p class="sub" style="margin-bottom:14px">Ești conectat ca <strong id="auth-email-now"></strong></p>
+      <button class="btn" type="button" onclick="signOut()">Deconectare</button>
+    </div>
+    <div id="auth-form">
+      <label class="field" id="f-name-w" style="display:none"><span>Nume complet</span><input id="a-name" class="in" type="text" autocomplete="name" /></label>
+      <label class="field" id="f-phone-w" style="display:none"><span>Telefon</span><input id="a-phone" class="in" type="tel" autocomplete="tel" /></label>
+      <label class="field"><span>Email</span><input id="a-email" class="in" type="email" autocomplete="email" /></label>
+      <label class="field"><span>Parolă</span><input id="a-pass" class="in" type="password" autocomplete="current-password" /></label>
+      <button id="a-submit" class="btn foil" type="button" onclick="submitAuth()">Intră în cont</button>
+      <button id="a-toggle" class="link" type="button" onclick="toggleAuthMode()">Nu ai cont? Creează unul</button>
+    </div>
+  </div>
+</div>
+<div id="toast" class="toast" role="status"></div>
+
+<script>
+"use strict";
+const SUPABASE_URL = "https://vietdqcdjvkzuvzgzulw.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ao60EdgD6Y9GmuRYHow1uA_Crd1q72V";
+const CALENDAR_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxypMPpDGEQnkfsG5JWHszuSALFZde533Jh7I0d-tgIvBtK5ErvbYV8pNvEBD8uiCvf/exec";
+
+function bzSafeFetch(input, init) {
+  init = init || {};
+  if (typeof Headers !== "undefined" && init.headers instanceof Headers) {
+    const plain = {}; init.headers.forEach((v, k) => { plain[k] = v; });
+    init = Object.assign({}, init, { headers: plain });
+  }
+  if (typeof Request !== "undefined" && input instanceof Request) input = input.url;
+  return fetch(input, init);
+}
+
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const WORK = { 0: { start: "10:00", end: "18:00" }, 1: null, 2: null, 3: { start: "10:00", end: "21:00" }, 4: { start: "10:00", end: "21:00" }, 5: { start: "10:00", end: "21:00" }, 6: { start: "10:00", end: "21:00" } };
+const MONTHS = ["Ianuarie", "Februarie", "Martie", "Aprilie", "Mai", "Iunie", "Iulie", "August", "Septembrie", "Octombrie", "Noiembrie", "Decembrie"];
+const PACKAGES = [
+  { key: "basic", name: "Basic", price: 35, min: 20, short: "Tuns clasic sau barbă" },
+  { key: "modern", name: "Modern", price: 50, min: 30, short: "Skin fade, taper fade sau crop", tag: "Popular" },
+  { key: "premium", name: "Premium", price: 75, min: 40, short: "Tuns, spălat, masaj și styling" },
+  { key: "ultimate", name: "Ultimate", price: 100, min: 50, short: "Ritual complet, cu barbă" }
+];
+const PKG = {}; PACKAGES.forEach((p) => { PKG[p.key] = p; });
+
+let SB = null, deferredInstall = null;
+function client() {
+  if (!SB && window.supabase && typeof window.supabase.createClient === "function") SB = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { global: { fetch: bzSafeFetch } });
+  return SB;
+}
+
+function t2m(h) { if (!h || typeof h !== "string") return 0; const p = h.split(":"), a = parseInt(p[0], 10), b = parseInt(p[1], 10); return (isNaN(a) ? 0 : a) * 60 + (isNaN(b) ? 0 : b); }
+function m2t(t) { return String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0"); }
+function isoLocal(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function minutesNowIfToday(iso) { const n = new Date(); return isoLocal(n) === iso ? n.getHours() * 60 + n.getMinutes() + 15 : 0; }
+function longDate(iso) { return new Date(iso + "T12:00:00").toLocaleDateString("ro-RO", { weekday: "long", day: "numeric", month: "long" }); }
+function dayWord(iso, i) { return i === 0 ? "azi" : i === 1 ? "mâine" : longDate(iso); }
+
+function buildDays() {
+  const out = [], now = new Date();
+  for (let i = 0; i < 60; i++) {
+    const d = new Date(now); d.setDate(now.getDate() + i);
+    let sched = WORK[d.getDay()] || null;
+    if (i === 0 && sched && now.getHours() * 60 + now.getMinutes() + 35 > t2m(sched.end)) sched = null;
+    out.push({ index: i, iso: isoLocal(d), closed: !sched, sched: sched });
+  }
+  return out;
+}
+let DAYS = buildDays();
+const S = { session: null, profile: null, visits: [], missions: [], vouchers: [], clients: [], bookings: [],
+  pkg: "modern", day: Math.max(0, DAYS.findIndex((d) => !d.closed)), slot: null, busy: [], loading: false, view: null,
+  signup: false, submitting: false, tab: "home" };
+const activeDay = () => DAYS[S.day] || DAYS[0];
+const isAdmin = () => !!(S.profile && S.profile.role === "admin");
+const isLogged = () => !!(S.session && S.session.user);
+
+function chainedSlots(iso, dur, busyList) {
+  const y = +iso.slice(0, 4), m = +iso.slice(5, 7), d = +iso.slice(8, 10);
+  const sched = WORK[new Date(Date.UTC(y, m - 1, d, 12)).getUTCDay()];
+  if (!sched) return [];
+  const end = t2m(sched.end), minStart = minutesNowIfToday(iso);
+  const busy = (busyList || []).slice().sort((a, b) => a.start - b.start);
+  const out = []; let t = t2m(sched.start);
+  while (t + dur <= end) {
+    const hit = busy.find((iv) => t < iv.end && t + dur > iv.start);
+    if (hit) { t = hit.end; continue; }
+    if (t >= minStart) out.push(t);
+    t += 20;
+  }
+  return out.map(m2t);
+}
+async function gcalBusy(iso) {
+  try {
+    const r = await fetch(CALENDAR_WEBHOOK_URL + "?date=" + encodeURIComponent(iso));
+    if (!r.ok) return [];
+    const j = await r.json();
+    if (!j || !j.ok || !Array.isArray(j.busy)) return [];
+    return j.busy.map((i) => ({ start: t2m(i.start), end: t2m(i.end) })).filter((iv) => iv.end > iv.start);
+  } catch (_e) { return []; }
+}
+async function dbBusy(iso) {
+  const c = client(); if (!c) return [];
+  try {
+    const { data } = await c.rpc("get_busy_slots", { p_date: iso });
+    return (data || []).map((b) => { const s = t2m(b.booking_time); return { start: s, end: s + (parseInt(b.duration_min, 10) || 30) }; });
+  } catch (_e) { return []; }
+}
+async function breakBusy(iso) {
+  const c = client(); if (!c) return [];
+  try {
+    const { data, error } = await c.from("breaks").select("start_time, end_time").eq("break_date", iso);
+    if (error || !Array.isArray(data)) return [];
+    return data.map((r) => ({ start: t2m(r.start_time), end: t2m(r.end_time) })).filter((iv) => iv.end > iv.start);
+  } catch (_e) { return []; }
+}
+const cache = {};
+function getBusy(iso) {
+  const hit = cache[iso];
+  if (hit && Date.now() - hit.t < 45000) return hit.p;
+  const p = Promise.all([gcalBusy(iso), dbBusy(iso), breakBusy(iso)]).then((a) => [].concat(a[0], a[1], a[2]));
+  cache[iso] = { t: Date.now(), p: p };
+  return p;
+}
+let reqId = 0;
+async function loadBusy() {
+  const id = ++reqId, d = activeDay();
+  if (d.closed) { S.busy = []; S.loading = false; renderHours(); return; }
+  S.loading = true; renderHours();
+  const b = await getBusy(d.iso);
+  if (id !== reqId) return;
+  S.busy = b; S.loading = false; renderHours();
+}
+
+let nextPick = null, nextReq = 0;
+async function findNext() {
+  const id = ++nextReq, p = PKG[S.pkg]; nextPick = null;
+  $("next-btn").disabled = true; $("next-when").textContent = "Caut..."; $("next-meta").textContent = "Verific calendarul salonului.";
+  let tried = 0;
+  for (let i = 0; i < DAYS.length && tried < 6; i++) {
+    const d = DAYS[i]; if (d.closed) continue; tried++;
+    const busy = await getBusy(d.iso); if (id !== nextReq) return;
+    const free = chainedSlots(d.iso, p.min, busy);
+    if (free.length) {
+      nextPick = { idx: i, time: free[0] };
+      $("next-when").textContent = dayWord(d.iso, i) + ", " + free[0];
+      $("next-meta").textContent = p.name + ", " + p.price + " lei, " + p.min + " min";
+      $("next-btn").disabled = false; return;
     }
-    let sb = null;
-    let deferredInstallPrompt = null;
-    const CALENDAR_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbxypMPpDGEQnkfsG5JWHszuSALFZde533Jh7I0d-tgIvBtK5ErvbYV8pNvEBD8uiCvf/exec";
-    let bookingReqId = 0;
-    function esc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
-
-    const WORK_SCHEDULE = {
-      0: { start: "10:00", end: "18:00" },
-      1: null,
-      2: null,
-      3: { start: "10:00", end: "21:00" },
-      4: { start: "10:00", end: "21:00" },
-      5: { start: "10:00", end: "21:00" },
-      6: { start: "10:00", end: "21:00" }
-    };
-
-    const WORKING_HOURS = [
-      { days: "Miercuri – Sâmbătă", hours: "10:00 – 21:00", open: true },
-      { days: "Duminică", hours: "10:00 – 18:00", open: true },
-      { days: "Luni – Marți", hours: "Închis", open: false }
-    ];
-
-    const PACKAGES = [
-      { id: "basic", name: "Basic", price: 35, duration: "20 min", durationMin: 20, desc: "Tuns clasic SAU Barbă (tuns barbă și contur)." },
-      { id: "modern", name: "Modern", price: 50, duration: "30 min", durationMin: 30, badge: "Popular", desc: "Skin Fade, Taper Fade sau Crop texturat, finisaj cu shaver și contur brici." },
-      { id: "premium", name: "Premium", price: 75, duration: "40 min", durationMin: 40, desc: "Tuns, spălat și masaj relaxant și styling." },
-      { id: "ultimate", name: "Ultimate", price: 100, duration: "50 min", durationMin: 50, desc: "Tuns personalizat, spălat și masaj relaxant, îngrijirea bărbii și styling final." }
-    ];
-
-    const SUBSCRIPTIONS = [
-      { id: "lunar-modern", title: "Abonament Lunar Modern", price: "160 lei", period: "/ lună", badge: "4x Modern", benefits: ["4 ședințe din pachetul Modern incluse pe lună", "Programare prioritară la Strada Silvia nr. 9", "Valabil Miercuri – Vineri"] },
-      { id: "zen-6-luni", title: "Abonament Zen 6 Luni", price: "2100 lei", period: "/ 6 luni", badge: "24 ședințe", benefits: ["24 ședințe incluse pe durata a 6 luni", "Întreținere constantă la salon", "Valabil Miercuri – Duminica"] }
-    ];
-
-    const state = {
-      session: null, profile: null, visits: [], missions: [], vouchers: [], adminClients: [],
-      bookedIntervals: [], selectedPackageId: "modern", selectedDayIndex: 0, selectedTimeSlot: null,
-      isSignupMode: false, submittingBooking: false
-    };
-
-    function ensureSupabaseClient() {
-      if (!sb && window.supabase && typeof window.supabase.createClient === "function") {
-        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { global: { fetch: bzSafeFetch } });
-      }
-      return sb;
-    }
-
-    function random4Digits() {
-      return String(Math.floor(1000 + Math.random() * 9000));
-    }
-
-    function generateRandomBzenCard() {
-      return `BZEN ${random4Digits()} ${random4Digits()} ${random4Digits()}`;
-    }
-
-    function getCardNumberForCurrentUser() {
-      const uid = state.session?.user?.id || "guest";
-      const key = `bz_card_num_${uid}`;
-      try {
-        let saved = localStorage.getItem(key);
-        if (!saved) {
-          saved = generateRandomBzenCard();
-          localStorage.setItem(key, saved);
-        }
-        return saved;
-      } catch (_e) {
-        return generateRandomBzenCard();
-      }
-    }
-
-    function timeToMinutes(hhmm) {
-      const [h, m] = String(hhmm || "00:00").split(":").map(n => parseInt(n, 10) || 0);
-      return h * 60 + m;
-    }
-
-    function minutesToTime(totalMin) {
-      const h = Math.floor(totalMin / 60);
-      const m = totalMin % 60;
-      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
-    }
-
-    function minutesNowIfToday(isoDate) {
-      const n = new Date();
-      const iso = `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`;
-      return iso === isoDate ? n.getHours()*60 + n.getMinutes() + 15 : 0;
-    }
-
-    function getSlotsForDayAndDuration(dayObj, durationMin, busyList) {
-      if (!dayObj || dayObj.closed || !dayObj.schedule) return [];
-      const startMin = timeToMinutes(dayObj.schedule.start);
-      const endMin = timeToMinutes(dayObj.schedule.end);
-      const dur = parseInt(durationMin, 10) || 30;
-      const minStart = minutesNowIfToday(dayObj.isoDate);
-      const busy = (busyList || []).slice().sort((a, b) => a.start - b.start);
-      const slots = [];
-      let t = startMin;
-      while (t + dur <= endMin) {
-        const hit = busy.find(iv => t < iv.end && (t + dur) > iv.start);
-        if (hit) { t = hit.end; continue; }
-        if (t >= minStart) slots.push(minutesToTime(t));
-        t += 20;
-      }
-      return slots;
-    }
-
-    function getDays() {
-      const names = ["Dum", "Lun", "Mar", "Mie", "Joi", "Vin", "Sâm"];
-      const months = ["ian", "feb", "mar", "apr", "mai", "iun", "iul", "aug", "sept", "oct", "nov", "dec"];
-      const out = [];
-      const now = new Date();
-      for (let i = 0; i < 60; i++) {
-        const d = new Date(now);
-        d.setDate(now.getDate() + i);
-        const dow = d.getDay();
-        let schedule = WORK_SCHEDULE[dow] || null;
-        if (i === 0 && schedule && now.getHours()*60 + now.getMinutes() + 35 > timeToMinutes(schedule.end)) schedule = null;
-        const yyyy = d.getFullYear();
-        const mm = String(d.getMonth() + 1).padStart(2, "0");
-        const dd = String(d.getDate()).padStart(2, "0");
-        out.push({
-          index: i,
-          isoDate: `${yyyy}-${mm}-${dd}`,
-          closed: !schedule,
-          schedule,
-          topLabel: i === 0 ? "Azi" : (i === 1 ? "Mâine" : names[dow]),
-          dateLabel: `${d.getDate()} ${months[d.getMonth()]}`
-        });
-      }
-      return out;
-    }
-    let DAYS = getDays();
-
-    function syncBookingSelection() {
-      let dayObj = DAYS[state.selectedDayIndex] || DAYS[0];
-      if (dayObj.closed) {
-        const firstOpen = DAYS.find(d => !d.closed);
-        if (firstOpen) {
-          state.selectedDayIndex = firstOpen.index;
-          dayObj = firstOpen;
-        }
-      }
-      const pkg = PACKAGES.find(x => x.id === state.selectedPackageId) || PACKAGES[1];
-      const slots = getSlotsForDayAndDuration(dayObj, pkg.durationMin, state.bookedIntervals);
-      if (!slots.length) {
-        state.selectedTimeSlot = null;
-      } else if (!state.selectedTimeSlot || !slots.includes(state.selectedTimeSlot)) {
-        state.selectedTimeSlot = slots[0];
-      }
-      return { dayObj, pkg, slots };
-    }
-
-    async function fetchGoogleCalendarBusy(isoDateStr) {
-      if (!CALENDAR_WEBHOOK_URL || !isoDateStr) return [];
-      try {
-        const res = await fetch(`${CALENDAR_WEBHOOK_URL}?date=${encodeURIComponent(isoDateStr)}`);
-        if (!res.ok) return [];
-        const json = await res.json();
-        if (!json || !json.ok || !Array.isArray(json.busy)) return [];
-        return json.busy.map(i => { const s = timeToMinutes(i.start), e = timeToMinutes(i.end); return e > s ? { start: s, end: e } : null; }).filter(Boolean);
-      } catch (_e) { return []; }
-    }
-
-    async function fetchBreakBusy(client, isoDate) {
-      if (!client || !isoDate) return [];
-      try {
-        const { data, error } = await client.from("breaks").select("start_time, end_time").eq("break_date", isoDate);
-        if (error || !Array.isArray(data)) return [];
-        return data.map(r => ({ start: timeToMinutes(r.start_time), end: timeToMinutes(r.end_time) })).filter(iv => iv.end > iv.start);
-      } catch (_e) { return []; }
-    }
-
-    async function refreshDayBookings(dayObj) {
-      const reqId = ++bookingReqId;
-      if (!dayObj || dayObj.closed || !dayObj.isoDate) { state.bookedIntervals = []; renderAll(); return; }
-      const gcalP = fetchGoogleCalendarBusy(dayObj.isoDate);
-      let dbBusy = [];
-      const client = ensureSupabaseClient();
-      if (client) {
-        try {
-          const { data, error } = await client.rpc("get_busy_slots", { p_date: dayObj.isoDate });
-          if (!error && Array.isArray(data)) dbBusy = data.map(r => { const st = timeToMinutes(r.booking_time); return { start: st, end: st + (parseInt(r.duration_min, 10) || 30) }; });
-        } catch (_e) {}
-      }
-      const breakBusy = await fetchBreakBusy(client, dayObj.isoDate);
-      const gcalBusy = await gcalP;
-      if (reqId !== bookingReqId) return;
-      state.bookedIntervals = [...gcalBusy, ...dbBusy, ...breakBusy];
-      renderAll();
-    }
-
-    function calYM(iso) { return { y: parseInt(iso.slice(0, 4), 10), m: parseInt(iso.slice(5, 7), 10) - 1 }; }
-
-    function shiftCalMonth(delta) {
-      let { y, m } = state.calView || calYM(DAYS[state.selectedDayIndex].isoDate);
-      m += delta;
-      if (m < 0) { m = 11; y--; }
-      if (m > 11) { m = 0; y++; }
-      state.calView = { y, m };
-      renderAll();
-    }
-
-    function renderCalendar() {
-      const box = document.getElementById("booking-days-strip");
-      if (!box) return;
-      const MONTHS = ["Ianuarie","Februarie","Martie","Aprilie","Mai","Iunie","Iulie","August","Septembrie","Octombrie","Noiembrie","Decembrie"];
-      const DOW = ["Lu", "Ma", "Mi", "Jo", "Vi", "Sâ", "Du"];
-      const lo = calYM(DAYS[0].isoDate), hi = calYM(DAYS[DAYS.length - 1].isoDate);
-      if (!state.calView) state.calView = calYM((DAYS[state.selectedDayIndex] || DAYS[0]).isoDate);
-      const { y, m } = state.calView;
-      const cur = y * 12 + m;
-      const byIso = {};
-      DAYS.forEach(d => { byIso[d.isoDate] = d; });
-      const offset = (new Date(y, m, 1).getDay() + 6) % 7;
-      const total = new Date(y, m + 1, 0).getDate();
-      let cells = DOW.map(n => `<div class="cal-dow">${n}</div>`).join("");
-      for (let i = 0; i < offset; i++) cells += `<div></div>`;
-      for (let day = 1; day <= total; day++) {
-        const iso = `${y}-${String(m + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-        const d = byIso[iso];
-        if (!d || d.closed) { cells += `<div class="cal-cell ${d ? "closed" : ""}">${day}</div>`; continue; }
-        const cls = ["cal-cell", "open", d.index === 0 ? "today" : "", d.index === state.selectedDayIndex ? "selected" : ""].join(" ");
-        cells += `<button type="button" class="${cls}" onclick="selectDay(${d.index})">${day}</button>`;
-      }
-      box.innerHTML = `
-        <div class="cal-head">
-          <button type="button" class="cal-nav" aria-label="Luna anterioară" onclick="shiftCalMonth(-1)" ${cur <= lo.y * 12 + lo.m ? "disabled" : ""}>‹</button>
-          <div class="cal-title">${MONTHS[m]} ${y}</div>
-          <button type="button" class="cal-nav" aria-label="Luna următoare" onclick="shiftCalMonth(1)" ${cur >= hi.y * 12 + hi.m ? "disabled" : ""}>›</button>
-        </div>
-        <div class="cal-grid">${cells}</div>
-        <div class="cal-note">Zilele tăiate sunt închise. Poți programa până la 60 de zile înainte.</div>`;
-    }
-
-    function selectDay(i) {
-      state.selectedDayIndex = i; state.selectedTimeSlot = null;
-      renderAll(); refreshDayBookings(DAYS[i]);
-    }
-
-    async function submitBookingToSupabase() {
-      if (state.submittingBooking) return;
-      const client = ensureSupabaseClient();
-      if (!client) {
-        return showToast("Nu s-a putut inițializa Supabase. Verifică conexiunea la internet.");
-      }
-
-      const { dayObj, pkg } = syncBookingSelection();
-      if (dayObj.closed || !state.selectedTimeSlot) {
-        return showToast("Selectează o zi deschisă și o oră disponibilă.");
-      }
-
-      const isLogged = !!(state.session && state.session.user);
-      if (!isLogged) {
-        openAuthModal();
-        return showToast("Intră în cont pentru a confirma programarea în Supabase.");
-      }
-
-      const p = state.profile || {};
-      const clientName = (p.full_name || state.session.user.user_metadata?.full_name || state.session.user.email || "Client").trim();
-      const clientPhone = (p.phone || state.session.user.user_metadata?.phone || "").trim();
-      const clientEmail = (state.session.user.email || "").trim();
-
-      state.submittingBooking = true;
-      renderAll();
-
-      try {
-        const { error: rpcError } = await client.rpc("create_booking", {
-          p_source: "pwa",
-          p_client_name: clientName,
-          p_client_phone: clientPhone,
-          p_client_email: clientEmail,
-          p_package_name: pkg.name,
-          p_price: pkg.price,
-          p_duration_min: pkg.durationMin,
-          p_booking_date: dayObj.isoDate,
-          p_booking_time: state.selectedTimeSlot
-        });
-
-        if (rpcError) {
-          const missingFn = rpcError.code === "PGRST202" || /could not find the function/i.test(rpcError.message || "");
-          if (!missingFn) throw rpcError;
-          const { error: insError } = await client.from("bookings").insert({
-            client_id: state.session.user.id,
-            source: "pwa",
-            client_name: clientName,
-            client_phone: clientPhone,
-            client_email: clientEmail,
-            package_name: pkg.name,
-            price: pkg.price,
-            duration_min: pkg.durationMin,
-            booking_date: dayObj.isoDate,
-            booking_time: state.selectedTimeSlot,
-            status: "confirmed"
-          });
-          if (insError) throw insError;
-        }
-
-        showToast(`Programare confirmată: ${pkg.name} • ${dayObj.dateLabel}, ${state.selectedTimeSlot}`);
-        await refreshDayBookings(dayObj);
-      } catch (err) {
-        const msg = err?.message || err?.details || "Eroare la salvarea programării în Supabase.";
-        refreshDayBookings(dayObj);
-        showToast(msg);
-      } finally {
-        state.submittingBooking = false;
-        renderAll();
-      }
-    }
-
-    function copyClientBookingDetails() {
-      const p = state.profile || {};
-      const email = (state.session && state.session.user && state.session.user.email) ? state.session.user.email : "";
-      const text = [p.full_name || "", p.phone || "", email].filter(Boolean).join(" • ");
-      if (!text) return showToast("Autentifică-te pentru a copia datele.");
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast("Date client copiate!"));
-      } else {
-        showToast(text);
-      }
-    }
-
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-      document.getElementById("pwa-install-hint").textContent = "Aplicația este gata de instalare pe telefonul tău.";
-    });
-
-    window.addEventListener("appinstalled", () => {
-      deferredInstallPrompt = null;
-      document.getElementById("pwa-install-hint").textContent = "BarberZen este instalată pe ecranul telefonului.";
-      showToast("BarberZen instalată!");
-    });
-
-    async function triggerInstallPwa() {
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        await deferredInstallPrompt.userChoice;
-        deferredInstallPrompt = null;
-      } else {
-        const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
-        if (isIos) {
-          showToast("Pe iPhone: apasă Share (↑) → Add to Home Screen.");
-        } else {
-          showToast("Deschide meniul browserului (⋮) → Instalează aplicația.");
-        }
-      }
-    }
-
-    function registerServiceWorkerSafe() {
-      if ("serviceWorker" in navigator && window.location.protocol === "https:") {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
-      }
-    }
-
-    function switchTab(tab) {
-      document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `tab-${tab}`));
-      document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.getAttribute("data-tab") === tab));
-      if (tab === "booking") {
-        const { dayObj } = syncBookingSelection();
-        refreshDayBookings(dayObj);
-      }
-    }
-
-    function openModal(id) { document.getElementById(id).classList.add("open"); }
-    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
-
-    function showToast(msg) {
-      const el = document.getElementById("toast-box");
-      document.getElementById("toast-message").textContent = msg;
-      el.classList.add("show");
-      clearTimeout(window.__t);
-      window.__t = setTimeout(() => el.classList.remove("show"), 3200);
-    }
-
-    function openAuthModal() {
-      const box = document.getElementById("auth-logged-in-box");
-      if (state.session && state.session.user) {
-        box.style.display = "block";
-        document.getElementById("auth-current-email").textContent = state.session.user.email || "";
-      } else {
-        box.style.display = "none";
-      }
-      openModal("auth-modal");
-    }
-
-    function toggleAuthMode() {
-      state.isSignupMode = !state.isSignupMode;
-      document.getElementById("auth-modal-title").textContent = state.isSignupMode ? "Creare Cont Nou" : "Autentificare BarberZen";
-      document.getElementById("auth-fullname").style.display = state.isSignupMode ? "block" : "none";
-      document.getElementById("auth-phone").style.display = state.isSignupMode ? "block" : "none";
-      document.getElementById("auth-submit-btn").textContent = state.isSignupMode ? "Creează cont" : "Intră în cont";
-      document.getElementById("auth-toggle-mode-btn").textContent = state.isSignupMode ? "Ai deja cont? Autentifică-te" : "Nu ai cont? Creează cont nou";
-    }
-
-    async function submitAuthForm() {
-      const client = ensureSupabaseClient();
-      if (!client) return showToast("Conexiunea Supabase nu este disponibilă.");
-      const email = document.getElementById("auth-email").value.trim();
-      const password = document.getElementById("auth-password").value;
-      if (!email || !password) return showToast("Introdu emailul și parola.");
-
-      if (state.isSignupMode) {
-        const fullName = document.getElementById("auth-fullname").value.trim() || "Client";
-        const phone = document.getElementById("auth-phone").value.trim();
-        const { data, error } = await client.auth.signUp({ email, password, options: { data: { full_name: fullName, phone } } });
-        if (error) return showToast(error.message);
-        closeModal("auth-modal");
-        showToast(data.session ? "Cont creat și autentificat!" : "Cont creat! Verifică emailul dacă e cerută confirmarea.");
-      } else {
-        const { error } = await client.auth.signInWithPassword({ email, password });
-        if (error) return showToast(error.message);
-        closeModal("auth-modal");
-        showToast("Autentificare reușită!");
-      }
-    }
-
-    async function signOutSupabase() {
-      const client = ensureSupabaseClient();
-      if (!client) return;
-      await client.auth.signOut();
-      closeModal("auth-modal");
-      showToast("Te-ai deconectat.");
-    }
-
-    async function loadUserData() {
-      const client = ensureSupabaseClient();
-      if (!client || !state.session || !state.session.user) {
-        state.profile = null; state.visits = []; state.missions = []; state.vouchers = [];
-        renderAll(); return;
-      }
-      const uid = state.session.user.id;
-      const [pRes, vRes, mRes, voRes] = await Promise.all([
-        client.from("profiles").select("*").eq("id", uid).single(),
-        client.from("visits").select("*").eq("client_id", uid).order("created_at", { ascending: false }).limit(15),
-        client.from("missions").select("*").eq("client_id", uid).order("id", { ascending: true }),
-        client.from("vouchers").select("*").eq("client_id", uid).order("created_at", { ascending: false })
-      ]);
-      if (!pRes.error) state.profile = pRes.data;
-      if (!vRes.error) state.visits = vRes.data || [];
-      if (!mRes.error) state.missions = mRes.data || [];
-      if (!voRes.error) state.vouchers = voRes.data || [];
-      if (state.profile && state.profile.role === "admin") { await loadAdminClients(); await loadAdminBreaks(); await loadAdminBookings(); }
-      renderAll();
-    }
-
-    async function loadAdminClients() {
-      const client = ensureSupabaseClient();
-      if (!client || !state.profile || state.profile.role !== "admin") return;
-      const { data, error } = await client.from("profiles").select("id, full_name, role, qr_token, points, visits, active_subscription, subscription_until").order("created_at", { ascending: false });
-      if (error) return showToast(error.message);
-      state.adminClients = data || [];
-      const sel = document.getElementById("admin-client-select");
-      const prevSel = sel.value;
-      sel.innerHTML = `<option value="">Selectează un client...</option>` + state.adminClients.map(c =>
-        `<option value="${c.id}">${esc(c.full_name || "Client")} • ${c.visits || 0} vizite • ${c.points || 0} pct</option>`
-      ).join("");
-      if (prevSel && state.adminClients.some(c => c.id === prevSel)) sel.value = prevSel;
-      else if (state.adminClients.length) sel.value = state.adminClients[0].id;
-      onAdminClientChange();
-    }
-
-    function onAdminClientChange() {
-      const id = document.getElementById("admin-client-select").value;
-      const c = state.adminClients.find(x => x.id === id);
-      const info = document.getElementById("admin-selected-info");
-      if (!c) { info.textContent = ""; return; }
-      info.innerHTML = `Token QR: <strong>${esc(c.qr_token)}</strong><br/>Abonament: <strong>${esc(c.active_subscription || "Fără abonament activ")}</strong>`;
-    }
-
-    async function adminMarkVisitRpc() {
-      const client = ensureSupabaseClient();
-      const clientId = document.getElementById("admin-client-select").value;
-      const c = state.adminClients.find(x => x.id === clientId);
-      if (!c || !c.qr_token) return showToast("Selectează un client.");
-      const [service, priceStr] = document.getElementById("admin-service-select").value.split("|");
-      const price = parseInt(priceStr, 10) || 0;
-      const { error } = await client.rpc("admin_mark_visit", { p_token: c.qr_token, p_service: service, p_price: price });
-      if (error) return showToast(error.message);
-      showToast(`Vizită ${service} marcată (+${price} pct)!`);
-      await loadUserData();
-    }
-
-    function localIsoDate(d) {
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    }
-
-    function toggleBreakAllDay() {
-      const all = document.getElementById("break-all-day").checked;
-      document.getElementById("break-time-from").disabled = all;
-      document.getElementById("break-time-to").disabled = all;
-    }
-
-    async function loadAdminBreaks() {
-      const client = ensureSupabaseClient();
-      if (!client || !state.profile || state.profile.role !== "admin") return;
-      const today = localIsoDate(new Date());
-      const fromEl = document.getElementById("break-date-from");
-      const toEl = document.getElementById("break-date-to");
-      if (!fromEl.value) fromEl.value = today;
-      if (!toEl.value) toEl.value = today;
-      const { data, error } = await client.from("breaks").select("*").gte("break_date", today)
-        .order("break_date", { ascending: true }).order("start_time", { ascending: true });
-      const box = document.getElementById("admin-breaks-list");
-      if (error) { box.innerHTML = `<div style="font-size:12px; color:var(--text-secondary);">Pauzele nu pot fi citite (rulează breaks.sql în Supabase).</div>`; return; }
-      box.innerHTML = (data || []).length
-        ? data.map(b => `<div class="break-item"><div><strong>${esc(new Date(b.break_date + "T12:00:00").toLocaleDateString("ro-RO"))}</strong> • ${esc(String(b.start_time).slice(0, 5))}–${esc(String(b.end_time).slice(0, 5))}${b.reason ? `<div style="color:var(--text-secondary);">${esc(b.reason)}</div>` : ""}</div><button class="pill-btn" data-id="${esc(b.id)}" onclick="adminDeleteBreak(this.dataset.id)">Șterge</button></div>`).join("")
-        : `<div style="font-size:12px; color:var(--text-secondary);">Nicio pauză activă.</div>`;
-    }
-
-    async function loadAdminBookings() {
-      const client = ensureSupabaseClient();
-      if (!client || !state.profile || state.profile.role !== "admin") return;
-      const box = document.getElementById("admin-bookings-list");
-      const { data, error } = await client.from("bookings")
-        .select("id, booking_date, booking_time, duration_min, client_name, client_phone, package_name, price, source, status")
-        .gte("booking_date", localIsoDate(new Date())).neq("status", "cancelled")
-        .order("booking_date", { ascending: true }).order("booking_time", { ascending: true }).limit(100);
-      if (error) { box.innerHTML = `<div style="font-size:12px; color:var(--text-secondary);">Programările nu pot fi citite (rulează admin_bookings.sql în Supabase).</div>`; return; }
-      state.adminBookings = data || [];
-      let lastDate = "";
-      box.innerHTML = (data || []).length ? data.map(b => {
-        const st = timeToMinutes(b.booking_time);
-        const range = `${minutesToTime(st)}–${minutesToTime(st + (parseInt(b.duration_min, 10) || 30))}`;
-        const head = b.booking_date !== lastDate
-          ? `<div style="margin:14px 0 2px; font-size:11px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; color:var(--copper);">${esc(new Date(b.booking_date + "T12:00:00").toLocaleDateString("ro-RO", { weekday: "long", day: "numeric", month: "long" }))}</div>`
-          : "";
-        lastDate = b.booking_date;
-        const phone = b.client_phone ? `<a href="tel:${esc(b.client_phone)}" style="color:var(--zen); text-decoration:none;">${esc(b.client_phone)}</a>` : "";
-        return head + `<div class="break-item"><div><strong>${esc(range)}</strong> • ${esc(b.client_name || "Client")}<div style="color:var(--text-secondary);">${esc(b.package_name || "")}${b.price ? ` • ${esc(b.price)} lei` : ""}${b.source ? ` • ${esc(b.source)}` : ""}</div>${phone ? `<div>${phone}</div>` : ""}</div><button class="pill-btn" data-id="${esc(b.id)}" onclick="adminCancelBooking(this.dataset.id)">Șterge</button></div>`;
-      }).join("") : `<div style="font-size:12px; color:var(--text-secondary); margin-top:8px;">Nu există programări viitoare.</div>`;
-    }
-
-    async function adminCancelBooking(id) {
-      const client = ensureSupabaseClient();
-      if (!client || !id) return;
-      if (!window.confirm("Ștergi definitiv această programare? Se șterge și din Google Calendar.")) return;
-      const { error } = await client.rpc("admin_delete_booking", { p_id: String(id) });
-      if (error) return showToast(error.message);
-      showToast("Programare ștearsă. Calendarul se actualizează automat în câteva secunde.");
-      await loadAdminBookings();
-      const { dayObj } = syncBookingSelection();
-      refreshDayBookings(dayObj);
-    }
-
-    async function adminAddBreak() {
-      const client = ensureSupabaseClient();
-      if (!client) return showToast("Conexiunea Supabase nu este disponibilă.");
-      const from = document.getElementById("break-date-from").value;
-      const to = document.getElementById("break-date-to").value || from;
-      const allDay = document.getElementById("break-all-day").checked;
-      const tFrom = allDay ? "00:00" : document.getElementById("break-time-from").value;
-      const tTo = allDay ? "23:59" : document.getElementById("break-time-to").value;
-      const reason = document.getElementById("break-reason").value.trim() || null;
-      if (!from || !tFrom || !tTo) return showToast("Completează data și ora.");
-      if (to < from) return showToast("Data de final e înaintea datei de start.");
-      if (timeToMinutes(tTo) <= timeToMinutes(tFrom)) return showToast("Ora de final trebuie să fie după ora de start.");
-      const rows = [];
-      const d = new Date(from + "T12:00:00");
-      const end = new Date(to + "T12:00:00");
-      while (d <= end && rows.length < 90) {
-        rows.push({ break_date: localIsoDate(d), start_time: tFrom, end_time: tTo, reason });
-        d.setDate(d.getDate() + 1);
-      }
-      const { error } = await client.from("breaks").insert(rows);
-      if (error) return showToast(error.message);
-      document.getElementById("break-reason").value = "";
-      showToast(rows.length > 1 ? `Calendar blocat pe ${rows.length} zile.` : "Interval blocat în calendar.");
-      await loadAdminBreaks();
-      const { dayObj } = syncBookingSelection();
-      refreshDayBookings(dayObj);
-    }
-
-    async function adminDeleteBreak(id) {
-      const client = ensureSupabaseClient();
-      if (!client || !id) return;
-      const { error } = await client.from("breaks").delete().eq("id", id);
-      if (error) return showToast(error.message);
-      showToast("Pauză ștearsă.");
-      await loadAdminBreaks();
-      const { dayObj } = syncBookingSelection();
-      refreshDayBookings(dayObj);
-    }
-
-    async function adminSetSubscriptionRpc() {
-      const client = ensureSupabaseClient();
-      const clientId = document.getElementById("admin-client-select").value;
-      if (!clientId) return showToast("Selectează un client.");
-      const [subName, , daysStr] = document.getElementById("admin-sub-select").value.split("|");
-      const isNone = subName === "NONE";
-      const days = parseInt(daysStr, 10) || 30;
-      const { error } = await client.rpc("admin_set_subscription", { p_client_id: clientId, p_subscription: isNone ? null : subName, p_days: isNone ? 0 : days });
-      if (error) return showToast(error.message);
-      showToast(isNone ? "Abonament dezactivat." : "Abonament activat!");
-      await loadUserData();
-    }
-
-    function renderAll() {
-      const strip = document.getElementById("booking-days-strip");
-      const x = strip ? strip.scrollLeft : 0;
-      renderAllInner();
-      if (strip) strip.scrollLeft = x;
-    }
-
-    function renderAllInner() {
-      const isLogged = !!(state.session && state.session.user);
-      const p = state.profile;
-      const isAdmin = !!(p && p.role === "admin");
-
-      document.getElementById("auth-header-btn").textContent = isLogged ? "Cont ✓" : "Cont";
-      document.getElementById("guest-auth-card").style.display = isLogged ? "none" : "block";
-      document.getElementById("home-first-name").textContent = (p && p.full_name) ? p.full_name.split(" ")[0] : (isLogged ? "Membru" : "Client");
-      document.getElementById("home-points-val").textContent = p ? (p.points || 0) : 0;
-      document.getElementById("home-sub-summary").textContent = (p && p.active_subscription) ? `Activ: ${p.active_subscription}` : "Fără abonament activ";
-      document.getElementById("home-schedule-list").innerHTML = WORKING_HOURS.map(w =>
-        `<div class="history-row" style="padding:7px 0;"><span>${w.days}</span><strong>${w.hours}</strong></div>`
-      ).join("");
-
-      const { dayObj: activeDay, pkg, slots } = syncBookingSelection();
-
-      document.getElementById("booking-packages-list").innerHTML = PACKAGES.map(item => `
-        <div class="package-card ${item.id === state.selectedPackageId ? "selected" : ""}" onclick="state.selectedPackageId='${item.id}';renderAll();">
-          <div class="package-row">
-            <div class="package-name"><span>${item.name}</span>${item.badge ? `<span class="badge-pop">${item.badge}</span>` : ""}</div>
-            <div class="package-price">${item.price} lei<span class="package-duration">${item.duration}</span></div>
-          </div>
-          <p class="package-desc">${item.desc}</p>
-        </div>
-      `).join("");
-
-      renderCalendar();
-
-
-      document.getElementById("booking-slots-grid").innerHTML = slots.length
-        ? slots.map(s =>
-            `<button class="slot-btn ${s === state.selectedTimeSlot ? "selected" : ""}" onclick="state.selectedTimeSlot='${s}';renderAll();">${s}</button>`
-          ).join("")
-        : `<div style="grid-column:1/-1; font-size:12px; color:var(--text-secondary);">Închis în ziua selectată sau fără ore libere.</div>`;
-
-      document.getElementById("sum-package-text").textContent = `${pkg.name} (${pkg.price} lei • ${pkg.duration})`;
-      document.getElementById("sum-datetime-text").textContent = (!activeDay.closed && state.selectedTimeSlot)
-        ? `${activeDay.topLabel} (${activeDay.dateLabel}), ${state.selectedTimeSlot}`
-        : "Indisponibil";
-
-      const clientLabel = (p && p.full_name) ? `${p.full_name}${p.phone ? ` (${p.phone})` : ""}` : (isLogged ? (state.session.user.email || "Cont activ") : "Neautentificat");
-      document.getElementById("sum-client-text").textContent = clientLabel;
-
-      const confirmBtn = document.getElementById("confirm-supabase-booking-btn");
-      confirmBtn.disabled = state.submittingBooking || activeDay.closed || !state.selectedTimeSlot;
-      confirmBtn.textContent = state.submittingBooking ? "Se trimite programarea..." : "Confirmă programarea";
-
-      const avail = state.vouchers.filter(v => v.status === "available");
-      document.getElementById("vouchers-available-list").innerHTML = avail.length
-        ? avail.map(v => `<div class="card voucher-item"><div><strong>${esc(v.title)}</strong></div><button class="voucher-code-badge" data-code="${esc(v.code)}" onclick="showToast('Cod: ' + this.dataset.code)">${esc(v.code)}</button></div>`).join("")
-        : `<div class="card" style="font-size:12px; color:var(--text-secondary);">Nu ai vouchere disponibile.</div>`;
-
-      document.getElementById("missions-container").innerHTML = state.missions.length
-        ? state.missions.map(m => `<div class="mission-item"><div class="mission-head"><strong>${esc(m.title)}</strong><span>${m.current}/${m.target}</span></div><div class="progress-track"><div class="progress-fill zen" style="width:${Math.min(100, Math.round(((m.current||0)/Math.max(1,m.target||1))*100))}%;"></div></div></div>`).join("")
-        : `<div style="font-size:12px; color:var(--text-secondary);">Nu există misiuni asignate.</div>`;
-
-      document.getElementById("subscriptions-list").innerHTML = SUBSCRIPTIONS.map(sub => {
-        const wa = encodeURIComponent(`Salut BarberZen! Doresc activarea abonamentului "${sub.title}" (${sub.price} ${sub.period}).`);
-        return `<div class="card sub-card"><div class="sub-header"><div><span class="badge-zen">${sub.badge}</span><h2 style="margin:6px 0 0; font-size:18px; font-weight:800;">${sub.title}</h2></div><div class="sub-price">${sub.price}<small>${sub.period}</small></div></div><ul class="benefit-list">${sub.benefits.map(b => `<li><span class="check">✓</span><span>${b}</span></li>`).join("")}</ul><a href="https://wa.me/40728510009?text=${wa}" target="_blank" rel="noopener noreferrer" class="btn-primary">Solicită pe WhatsApp</a></div>`;
-      }).join("");
-
-      const cardCode = getCardNumberForCurrentUser();
-      document.getElementById("pass-role-badge").textContent = isAdmin ? "ADMIN" : "CLIENT";
-      document.getElementById("profile-holder-name").textContent = (p && p.full_name) ? p.full_name : "Vizitator";
-      document.getElementById("pass-token-text").textContent = cardCode;
-      document.getElementById("modal-qr-token").textContent = cardCode;
-      document.getElementById("profile-sub-status").textContent = (p && p.active_subscription) ? p.active_subscription : "Fără abonament activ";
-      document.getElementById("stat-visits").textContent = p ? (p.visits || 0) : 0;
-      document.getElementById("stat-points").textContent = p ? (p.points || 0) : 0;
-      document.getElementById("stat-sub-days").textContent = (p && p.active_subscription) ? "ACTIV" : "-";
-      document.getElementById("admin-section").style.display = isAdmin ? "block" : "none";
-
-      document.getElementById("profile-history-list").innerHTML = state.visits.length
-        ? state.visits.map(v => `<div class="history-row"><div><strong>${esc(v.service)}</strong><div style="font-size:11px; color:var(--text-secondary);">${v.created_at ? new Date(v.created_at).toLocaleDateString("ro-RO") : ""}</div></div><strong style="color:var(--copper);">${v.price ? `${v.price} lei` : ""}</strong></div>`).join("")
-        : `<div style="font-size:12px; color:var(--text-secondary);">Nu există vizite înregistrate încă.</div>`;
-    }
-
-    let appInitialized = false;
-    function initApp() {
-      if (appInitialized) return;
-      renderAll();
-      registerServiceWorkerSafe();
-      const client = ensureSupabaseClient();
-      if (client) {
-        appInitialized = true;
-        const { dayObj } = syncBookingSelection();
-        refreshDayBookings(dayObj);
-        client.auth.getSession().then(({ data }) => {
-          state.session = data.session;
-          loadUserData();
-        });
-        client.auth.onAuthStateChange((_e, session) => {
-          state.session = session;
-          setTimeout(loadUserData, 0);
-        });
-      }
-    }
-
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState !== "visible") return;
-      const prev = DAYS[0] && DAYS[0].isoDate;
-      DAYS = getDays();
-      if (prev !== DAYS[0].isoDate) { state.selectedDayIndex = 0; state.selectedTimeSlot = null; }
-      const { dayObj } = syncBookingSelection();
-      refreshDayBookings(dayObj);
-    });
-
-    window.addEventListener("DOMContentLoaded", initApp);
-    window.addEventListener("load", initApp);
-  </script>
+  }
+  $("next-when").textContent = "Sună-ne"; $("next-meta").textContent = "Nu am găsit ore libere în zilele următoare.";
+}
+
+/* ---------- randare rezervare ---------- */
+function ym(iso) { return { y: +iso.slice(0, 4), m: +iso.slice(5, 7) - 1 }; }
+function renderSvc() {
+  $("svc-list").innerHTML = PACKAGES.map((p) =>
+    `<button type="button" role="radio" aria-checked="${p.key === S.pkg}" class="svc-row" data-key="${p.key}"><span class="svc-name">${p.name}${p.tag ? `<span class="tag">${p.tag}</span>` : ""}</span><span class="svc-price">${p.price} lei</span><span class="svc-meta">${p.short}, ${p.min} min</span></button>`
+  ).join("");
+}
+function renderCal() {
+  const lo = ym(DAYS[0].iso), hi = ym(DAYS[DAYS.length - 1].iso);
+  if (!S.view) S.view = ym(activeDay().iso);
+  const y = S.view.y, m = S.view.m, cur = y * 12 + m, by = {};
+  DAYS.forEach((d) => { by[d.iso] = d; });
+  const off = (new Date(y, m, 1).getDay() + 6) % 7, total = new Date(y, m + 1, 0).getDate();
+  let cells = ["Lu", "Ma", "Mi", "Jo", "Vi", "Sâ", "Du"].map((n) => `<div class="cal-dow">${n}</div>`).join("");
+  for (let i = 0; i < off; i++) cells += "<div></div>";
+  for (let day = 1; day <= total; day++) {
+    const iso = y + "-" + String(m + 1).padStart(2, "0") + "-" + String(day).padStart(2, "0"), d = by[iso];
+    if (!d) { cells += `<div class="cal-cell">${day}</div>`; continue; }
+    if (d.closed) { cells += `<div class="cal-cell shutd">${day}</div>`; continue; }
+    cells += `<button type="button" class="cal-cell open${d.index === 0 ? " today" : ""}${d.index === S.day ? " sel" : ""}" data-i="${d.index}" aria-pressed="${d.index === S.day}" aria-label="${esc(longDate(iso))}">${day}</button>`;
+  }
+  $("cal").innerHTML = `<div class="cal-head"><button type="button" class="cal-nav" data-d="-1" aria-label="Luna anterioară"${cur <= lo.y * 12 + lo.m ? " disabled" : ""}>&#8249;</button><div class="cal-title">${MONTHS[m]} ${y}</div><button type="button" class="cal-nav" data-d="1" aria-label="Luna următoare"${cur >= hi.y * 12 + hi.m ? " disabled" : ""}>&#8250;</button></div><div class="cal-grid">${cells}</div>`;
+}
+function renderHours() {
+  const d = activeDay(), box = $("slots");
+  $("hours-title").innerHTML = "Orele libere<small>" + esc(longDate(d.iso)) + "</small>";
+  if (d.closed) { S.slot = null; box.innerHTML = `<p class="note">Salonul este închis în ziua aleasă.</p>`; renderConfirm(); return; }
+  if (S.loading) { box.innerHTML = `<p class="note">Se încarcă orele libere...</p>`; renderConfirm(); return; }
+  const free = chainedSlots(d.iso, PKG[S.pkg].min, S.busy);
+  if (!free.length) { S.slot = null; box.innerHTML = `<p class="note">Nu mai sunt ore libere în această zi pentru acest serviciu. Alege altă zi.</p>`; renderConfirm(); return; }
+  if (S.slot && free.indexOf(S.slot) < 0) S.slot = null;
+  const sH = Math.floor(t2m(d.sched.start) / 60), eH = Math.ceil(t2m(d.sched.end) / 60), minStart = minutesNowIfToday(d.iso);
+  let html = "";
+  for (let h = sH; h < eH; h++) {
+    const list = free.filter((s) => Math.floor(t2m(s) / 60) === h);
+    const inner = list.length ? list.map((s) => `<button type="button" class="slot" data-t="${s}" aria-pressed="${s === S.slot}">${s}</button>`).join("") : `<em>${(h + 1) * 60 <= minStart ? "trecut" : "ocupat"}</em>`;
+    html += `<div class="hr"><span class="hr-h">${String(h).padStart(2, "0")}</span><div class="hr-s">${inner}</div></div>`;
+  }
+  box.innerHTML = html; renderConfirm();
+}
+function renderConfirm() {
+  const p = PKG[S.pkg], d = activeDay(), bar = $("confirm");
+  bar.classList.toggle("show", S.tab === "book");
+  $("cf-title").textContent = p.name + ", " + p.price + " lei";
+  $("cf-sub").textContent = S.slot && !d.closed ? longDate(d.iso) + ", " + S.slot : "Alege ziua și ora";
+  $("cf-btn").disabled = S.submitting || d.closed || !S.slot;
+  $("cf-btn").textContent = S.submitting ? "Se trimite..." : "Confirmă";
+}
+
+/* ---------- randare cont ---------- */
+function cardCode() {
+  if (S.profile && S.profile.qr_token) return String(S.profile.qr_token);
+  return "";
+}
+function renderAccount() {
+  const p = S.profile, logged = isLogged();
+  const first = p && p.full_name ? p.full_name.split(" ")[0] : "";
+  $("hello").textContent = first ? "Bună, " + first : "Bună!";
+  $("who").textContent = logged ? (first ? first.slice(0, 1).toUpperCase() : "✓") : "Cont";
+  $("who").classList.toggle("on", logged);
+  $("who").setAttribute("aria-label", logged ? "Contul meu" : "Intră în cont");
+  $("nav-admin").style.display = isAdmin() ? "grid" : "none";
+  const sub = p && p.active_subscription ? p.active_subscription : "";
+  const memberHtml = logged
+    ? `<div class="member"><span class="m-badge">${isAdmin() ? "ADMIN" : "MEMBRU"}</span><div class="m-brand">BarberZen</div><div class="m-name">${esc((p && p.full_name) || S.session.user.email || "Membru")}</div><div class="m-id">${esc(cardCode() || "Cardul se generează")}</div><div class="m-foot"><div><small>Puncte</small>${p ? (p.points || 0) : 0}</div><div><small>Vizite</small>${p ? (p.visits || 0) : 0}</div><div style="text-align:right"><small>Abonament</small>${sub ? "Activ" : "Fără"}</div></div></div>`
+    : `<div class="card"><h3>Cont BarberZen</h3><p>Intră în cont ca să faci programări rapid, să strângi puncte și să primești vouchere.</p><button class="btn foil" type="button" onclick="openAuth()">Intră sau creează cont</button></div>`;
+  $("member-box").innerHTML = memberHtml;
+  $("pass-box").innerHTML = logged ? memberHtml : `<div class="card"><p>Intră în cont ca să vezi cardul.</p><button class="btn foil" type="button" onclick="openAuth()">Intră în cont</button></div>`;
+  $("st-visits").textContent = p ? (p.visits || 0) : 0;
+  $("st-points").textContent = p ? (p.points || 0) : 0;
+  $("st-sub").textContent = sub ? "Activ" : "-";
+  $("missions").innerHTML = S.missions.length ? S.missions.map((m) => `<div class="card mission"><div class="h"><span>${esc(m.title)}</span><span>${m.current || 0}/${m.target}</span></div><div class="track"><div class="fill" style="width:${Math.min(100, Math.round(((m.current || 0) / Math.max(1, m.target || 1)) * 100))}%"></div></div></div>`).join("") : `<p class="note">Nu ai misiuni încă.</p>`;
+  const av = S.vouchers.filter((v) => v.status === "available");
+  $("vouchers").innerHTML = av.length ? av.map((v) => `<div class="item"><div class="t">${esc(v.title)}</div><button class="code" type="button" data-code="${esc(v.code)}" onclick="toast('Cod: ' + this.dataset.code)">${esc(v.code)}</button></div>`).join("") : `<p class="note">Nu ai vouchere disponibile.</p>`;
+  $("history").innerHTML = S.visits.length ? S.visits.map((v) => `<div class="item"><div><div class="t">${esc(v.service)}</div><div class="m">${v.created_at ? new Date(v.created_at).toLocaleDateString("ro-RO") : ""}</div></div><strong style="color:var(--gold-hi)">${v.price ? esc(v.price) + " lei" : ""}</strong></div>`).join("") : `<p class="note">Nicio vizită înregistrată încă.</p>`;
+  const standalone = window.matchMedia && window.matchMedia("(display-mode: standalone)").matches;
+  $("install-card").style.display = standalone || window.navigator.standalone ? "none" : "block";
+}
+
+/* ---------- acțiuni ---------- */
+function toast(msg) {
+  const el = $("toast"); el.textContent = msg; el.classList.add("show");
+  clearTimeout(window.__t); window.__t = setTimeout(() => el.classList.remove("show"), 3400);
+}
+function switchTab(tab) {
+  if (tab === "admin" && !isAdmin()) tab = "home";
+  S.tab = tab;
+  document.querySelectorAll(".tab").forEach((p) => p.classList.toggle("active", p.id === "tab-" + tab));
+  document.querySelectorAll("nav.tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+  if (tab === "book") { renderCal(); loadBusy(); }
+  if (tab === "admin") { loadAdminBookings(); }
+  renderConfirm(); window.scrollTo(0, 0);
+}
+function openAuth() {
+  $("auth-in").style.display = isLogged() ? "block" : "none";
+  $("auth-form").style.display = isLogged() ? "none" : "block";
+  $("auth-email-now").textContent = isLogged() ? (S.session.user.email || "") : "";
+  $("auth-title").textContent = isLogged() ? "Contul meu" : (S.signup ? "Creează cont" : "Intră în cont");
+  $("auth").classList.add("open");
+}
+function closeAuth() { $("auth").classList.remove("open"); }
+function toggleAuthMode() {
+  S.signup = !S.signup;
+  $("auth-title").textContent = S.signup ? "Creează cont" : "Intră în cont";
+  $("f-name-w").style.display = S.signup ? "block" : "none";
+  $("f-phone-w").style.display = S.signup ? "block" : "none";
+  $("a-submit").textContent = S.signup ? "Creează cont" : "Intră în cont";
+  $("a-toggle").textContent = S.signup ? "Ai deja cont? Intră" : "Nu ai cont? Creează unul";
+}
+async function submitAuth() {
+  const c = client(); if (!c) return toast("Sistemul nu s-a încărcat. Reîncarcă aplicația.");
+  const email = $("a-email").value.trim(), password = $("a-pass").value;
+  if (!email || !password) return toast("Scrie emailul și parola.");
+  if (S.signup) {
+    const full_name = $("a-name").value.trim() || "Client", phone = $("a-phone").value.trim();
+    const { data, error } = await c.auth.signUp({ email, password, options: { data: { full_name, phone } } });
+    if (error) return toast(error.message);
+    closeAuth(); toast(data.session ? "Cont creat. Ești conectat." : "Cont creat. Verifică emailul dacă ți se cere confirmarea.");
+  } else {
+    const { error } = await c.auth.signInWithPassword({ email, password });
+    if (error) return toast(error.message);
+    closeAuth(); toast("Ai intrat în cont.");
+  }
+}
+async function signOut() {
+  const c = client(); if (!c) return;
+  await c.auth.signOut(); closeAuth();
+  if (S.tab === "admin") switchTab("home");
+  toast("Te-ai deconectat.");
+}
+async function loadUser() {
+  const c = client();
+  if (!c || !isLogged()) { S.profile = null; S.visits = []; S.missions = []; S.vouchers = []; renderAccount(); return; }
+  const uid = S.session.user.id;
+  const r = await Promise.all([
+    c.from("profiles").select("*").eq("id", uid).single(),
+    c.from("visits").select("*").eq("client_id", uid).order("created_at", { ascending: false }).limit(15),
+    c.from("missions").select("*").eq("client_id", uid).order("id", { ascending: true }),
+    c.from("vouchers").select("*").eq("client_id", uid).order("created_at", { ascending: false })
+  ]);
+  if (!r[0].error) S.profile = r[0].data;
+  if (!r[1].error) S.visits = r[1].data || [];
+  if (!r[2].error) S.missions = r[2].data || [];
+  if (!r[3].error) S.vouchers = r[3].data || [];
+  renderAccount();
+  if (isAdmin()) { await loadAdminClients(); await loadAdminBreaks(); }
+}
+
+async function submitBooking() {
+  if (S.submitting) return;
+  const c = client(); if (!c) return toast("Sistemul de programări nu s-a încărcat.");
+  const d = activeDay(), p = PKG[S.pkg];
+  if (d.closed || !S.slot) return toast("Alege o zi deschisă și o oră liberă.");
+  if (!isLogged()) { openAuth(); return toast("Intră în cont ca să confirmi programarea."); }
+  const pr = S.profile || {}, u = S.session.user;
+  const name = (pr.full_name || (u.user_metadata && u.user_metadata.full_name) || u.email || "Client").trim();
+  const phone = (pr.phone || (u.user_metadata && u.user_metadata.phone) || "").trim();
+  S.submitting = true; renderConfirm();
+  try {
+    const { error } = await c.rpc("create_booking", { p_source: "pwa", p_client_name: name, p_client_phone: phone, p_client_email: (u.email || "").trim(), p_package_name: p.name, p_price: p.price, p_duration_min: p.min, p_booking_date: d.iso, p_booking_time: S.slot });
+    if (error) throw error;
+    toast("Programare confirmată: " + p.name + ", " + longDate(d.iso) + ", " + S.slot + ". Ți-am trimis email.");
+    S.slot = null; cache[d.iso] = null; findNext();
+  } catch (err) {
+    const m = String((err && err.message) || "");
+    toast(/failed to fetch|networkerror|load failed/i.test(m) ? "Nu s-a putut contacta serverul. Verifică internetul sau sună la 0728 510 009." : (m || "Programarea nu s-a salvat. Încearcă din nou."));
+    cache[d.iso] = null;
+  } finally { S.submitting = false; loadBusy(); }
+}
+
+async function installPwa() {
+  if (deferredInstall) { deferredInstall.prompt(); await deferredInstall.userChoice; deferredInstall = null; return; }
+  toast(/iphone|ipad|ipod/i.test(navigator.userAgent) ? "Pe iPhone: apasă Distribuie, apoi Adaugă pe ecranul principal." : "Deschide meniul browserului și alege Instalează aplicația.");
+}
+
+/* ---------- admin ---------- */
+function localIso(d) { return isoLocal(d); }
+async function loadAdminBookings() {
+  const c = client(); if (!c || !isAdmin()) return;
+  const box = $("admin-bookings");
+  const { data, error } = await c.from("bookings").select("id, booking_date, booking_time, duration_min, client_name, client_phone, package_name, price, source, status")
+    .gte("booking_date", localIso(new Date())).neq("status", "cancelled").order("booking_date", { ascending: true }).order("booking_time", { ascending: true }).limit(150);
+  if (error) { box.innerHTML = `<p class="note" style="margin-top:14px">Programările nu pot fi citite: ${esc(error.message)}</p>`; return; }
+  let last = "";
+  box.innerHTML = (data || []).length ? data.map((b) => {
+    const s = t2m(b.booking_time), range = m2t(s) + "–" + m2t(s + (parseInt(b.duration_min, 10) || 30));
+    const head = b.booking_date !== last ? `<div class="day-h">${esc(longDate(b.booking_date))}</div>` : ""; last = b.booking_date;
+    const ph = b.client_phone ? ` · <a href="tel:${esc(b.client_phone)}">${esc(b.client_phone)}</a>` : "";
+    return head + `<div class="item"><div><div class="t">${esc(range)} · ${esc(b.client_name || "Client")}</div><div class="m">${esc(b.package_name || "")}${b.price ? " · " + esc(b.price) + " lei" : ""}${b.source ? " · " + esc(b.source) : ""}${ph}</div></div><button class="btn sm danger" type="button" data-id="${esc(b.id)}" onclick="adminDeleteBooking(this.dataset.id)">Șterge</button></div>`;
+  }).join("") : `<p class="note" style="margin-top:14px">Nu există programări viitoare.</p>`;
+}
+async function adminDeleteBooking(id) {
+  const c = client(); if (!c || !id) return;
+  if (!window.confirm("Ștergi definitiv programarea? Se șterge și din Google Calendar.")) return;
+  const { error } = await c.rpc("admin_delete_booking", { p_id: String(id) });
+  if (error) return toast(error.message);
+  toast("Programare ștearsă. Calendarul se actualizează în câteva secunde.");
+  Object.keys(cache).forEach((k) => { cache[k] = null; });
+  await loadAdminBookings(); findNext();
+}
+async function loadAdminClients() {
+  const c = client(); if (!c || !isAdmin()) return;
+  const { data, error } = await c.from("profiles").select("id, full_name, role, qr_token, points, visits, active_subscription, subscription_until").order("created_at", { ascending: false });
+  if (error) return toast(error.message);
+  S.clients = data || [];
+  const sel = $("admin-client"), prev = sel.value;
+  sel.innerHTML = `<option value="">Alege un client</option>` + S.clients.map((x) => `<option value="${esc(x.id)}">${esc(x.full_name || "Client")}, ${x.visits || 0} vizite, ${x.points || 0} puncte</option>`).join("");
+  if (prev && S.clients.some((x) => x.id === prev)) sel.value = prev; else if (S.clients.length) sel.value = S.clients[0].id;
+  onAdminClient();
+}
+function onAdminClient() {
+  const x = S.clients.find((q) => q.id === $("admin-client").value), box = $("admin-client-info");
+  if (!x) { box.style.display = "none"; return; }
+  box.style.display = "block";
+  box.innerHTML = `<div class="row2"><span>Cod card</span><strong>${esc(x.qr_token || "-")}</strong></div><div class="row2"><span>Abonament</span><strong>${esc(x.active_subscription || "Fără abonament")}</strong></div>${x.subscription_until ? `<div class="row2"><span>Valabil până la</span><strong>${esc(new Date(x.subscription_until).toLocaleDateString("ro-RO"))}</strong></div>` : ""}`;
+}
+async function adminMarkVisit() {
+  const c = client(), x = S.clients.find((q) => q.id === $("admin-client").value);
+  if (!x || !x.qr_token) return toast("Alege un client.");
+  const parts = $("admin-service").value.split("|"), price = parseInt(parts[1], 10) || 0;
+  const { error } = await c.rpc("admin_mark_visit", { p_token: x.qr_token, p_service: parts[0], p_price: price });
+  if (error) return toast(error.message);
+  toast("Vizită " + parts[0] + " marcată, +" + price + " puncte."); await loadUser();
+}
+async function adminSetSub() {
+  const c = client(), id = $("admin-client").value;
+  if (!id) return toast("Alege un client.");
+  const parts = $("admin-sub").value.split("|"), none = parts[0] === "NONE", days = parseInt(parts[2], 10) || 30;
+  const { error } = await c.rpc("admin_set_subscription", { p_client_id: id, p_subscription: none ? null : parts[0], p_days: none ? 0 : days });
+  if (error) return toast(error.message);
+  toast(none ? "Abonament dezactivat." : "Abonament activat."); await loadUser();
+}
+function toggleAllDay() { const a = $("br-all").checked; $("br-t1").disabled = a; $("br-t2").disabled = a; }
+async function loadAdminBreaks() {
+  const c = client(); if (!c || !isAdmin()) return;
+  const today = localIso(new Date());
+  if (!$("br-from").value) $("br-from").value = today;
+  if (!$("br-to").value) $("br-to").value = today;
+  const { data, error } = await c.from("breaks").select("*").gte("break_date", today).order("break_date", { ascending: true }).order("start_time", { ascending: true });
+  const box = $("admin-breaks");
+  if (error) { box.innerHTML = `<p class="note">Pauzele nu pot fi citite: ${esc(error.message)}</p>`; return; }
+  box.innerHTML = (data || []).length ? data.map((b) => `<div class="item"><div><div class="t">${esc(new Date(b.break_date + "T12:00:00").toLocaleDateString("ro-RO", { weekday: "short", day: "numeric", month: "long" }))}, ${esc(String(b.start_time).slice(0, 5))}–${esc(String(b.end_time).slice(0, 5))}</div>${b.reason ? `<div class="m">${esc(b.reason)}</div>` : ""}</div><button class="btn sm danger" type="button" data-id="${esc(b.id)}" onclick="adminDeleteBreak(this.dataset.id)">Șterge</button></div>`).join("") : `<p class="note">Nicio pauză activă.</p>`;
+}
+async function adminAddBreak() {
+  const c = client(); if (!c) return toast("Conexiunea nu este disponibilă.");
+  const from = $("br-from").value, to = $("br-to").value || from, all = $("br-all").checked;
+  const t1 = all ? "00:00" : $("br-t1").value, t2 = all ? "23:59" : $("br-t2").value, reason = $("br-reason").value.trim() || null;
+  if (!from || !t1 || !t2) return toast("Completează data și ora.");
+  if (to < from) return toast("Data de final e înaintea datei de start.");
+  if (t2m(t2) <= t2m(t1)) return toast("Ora de final trebuie să fie după ora de start.");
+  const rows = [], d = new Date(from + "T12:00:00"), end = new Date(to + "T12:00:00");
+  while (d <= end && rows.length < 90) { rows.push({ break_date: localIso(d), start_time: t1, end_time: t2, reason }); d.setDate(d.getDate() + 1); }
+  const { error } = await c.from("breaks").insert(rows);
+  if (error) return toast(error.message);
+  $("br-reason").value = "";
+  toast(rows.length > 1 ? "Calendar blocat pe " + rows.length + " zile." : "Interval blocat în calendar.");
+  Object.keys(cache).forEach((k) => { cache[k] = null; });
+  await loadAdminBreaks(); findNext();
+}
+async function adminDeleteBreak(id) {
+  const c = client(); if (!c || !id) return;
+  const { error } = await c.from("breaks").delete().eq("id", id);
+  if (error) return toast(error.message);
+  toast("Pauză ștearsă."); Object.keys(cache).forEach((k) => { cache[k] = null; });
+  await loadAdminBreaks(); findNext();
+}
+
+/* ---------- pornire ---------- */
+function init() {
+  renderSvc(); renderCal(); renderHours(); renderAccount(); renderConfirm();
+  document.querySelectorAll("nav.tabs button").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+  document.querySelectorAll(".seg button").forEach((b) => b.addEventListener("click", () => {
+    document.querySelectorAll(".seg button").forEach((x) => x.classList.toggle("on", x === b));
+    document.querySelectorAll(".apane").forEach((p) => p.classList.toggle("on", p.id === "a-" + b.dataset.a));
+    if (b.dataset.a === "bookings") loadAdminBookings();
+    if (b.dataset.a === "breaks") loadAdminBreaks();
+  }));
+  $("svc-list").addEventListener("click", (e) => { const b = e.target.closest("[data-key]"); if (!b) return; S.pkg = b.dataset.key; renderSvc(); loadBusy(); findNext(); });
+  $("cal").addEventListener("click", (e) => {
+    const c = e.target.closest("[data-i]");
+    if (c) { const d = DAYS[+c.dataset.i]; if (d && !d.closed) { S.day = d.index; S.slot = null; renderCal(); loadBusy(); } return; }
+    const n = e.target.closest("[data-d]");
+    if (n) { let y = S.view.y, m = S.view.m + +n.dataset.d; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } S.view = { y, m }; renderCal(); }
+  });
+  $("slots").addEventListener("click", (e) => { const b = e.target.closest("[data-t]"); if (b) { S.slot = b.dataset.t; renderHours(); } });
+  $("next-btn").addEventListener("click", () => { if (!nextPick) return; S.day = nextPick.idx; S.slot = nextPick.time; S.view = null; switchTab("book"); });
+  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstall = e; });
+  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("./sw.js").catch(() => {});
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "visible") return;
+    const prev = DAYS[0].iso; DAYS = buildDays();
+    if (prev !== DAYS[0].iso) { S.day = Math.max(0, DAYS.findIndex((d) => !d.closed)); S.slot = null; S.view = null; }
+    findNext(); if (S.tab === "book") { renderCal(); loadBusy(); }
+  });
+  const boot = () => {
+    const c = client();
+    if (!c) { setTimeout(boot, 120); return; }
+    c.auth.getSession().then(({ data }) => { S.session = data.session; loadUser(); });
+    c.auth.onAuthStateChange((_e, session) => { S.session = session; loadUser(); });
+    findNext();
+  };
+  boot();
+}
+document.addEventListener("DOMContentLoaded", init);
+</script>
 </body>
 </html>
