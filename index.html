@@ -415,7 +415,8 @@ function buildDays() {
 let DAYS = buildDays();
 const S = { session: null, profile: null, visits: [], missions: [], vouchers: [], clients: [], bookings: [],
   pkg: "modern", day: Math.max(0, DAYS.findIndex((d) => !d.closed)), slot: null, busy: [], loading: false, view: null,
-  signup: false, submitting: false, tab: "home" };
+  signup: false, submitting: false, tab: "home", chosen: false };
+const durMin = () => (S.chosen ? PKG[S.pkg].min : 20);
 const activeDay = () => DAYS[S.day] || DAYS[0];
 const isAdmin = () => !!(S.profile && S.profile.role === "admin");
 const isLogged = () => !!(S.session && S.session.user);
@@ -479,17 +480,17 @@ async function loadBusy() {
 
 let nextPick = null, nextReq = 0;
 async function findNext() {
-  const id = ++nextReq, p = PKG[S.pkg]; nextPick = null;
+  const id = ++nextReq, p = PKG[S.pkg], need = durMin(); nextPick = null;
   $("next-btn").disabled = true; $("next-when").textContent = "Caut..."; $("next-meta").textContent = "Verific calendarul salonului.";
   let tried = 0;
   for (let i = 0; i < DAYS.length && tried < 6; i++) {
     const d = DAYS[i]; if (d.closed) continue; tried++;
     const busy = await getBusy(d.iso); if (id !== nextReq) return;
-    const free = chainedSlots(d.iso, p.min, busy);
+    const free = chainedSlots(d.iso, need, busy);
     if (free.length) {
       nextPick = { idx: i, time: free[0] };
       $("next-when").textContent = dayWord(d.iso, i) + ", " + free[0];
-      $("next-meta").textContent = p.name + ", " + p.price + " lei, " + p.min + " min";
+      $("next-meta").textContent = S.chosen ? p.name + ", " + p.price + " lei, " + p.min + " min" : "Alegi serviciul la pasul următor.";
       $("next-btn").disabled = false; return;
     }
   }
@@ -500,7 +501,7 @@ async function findNext() {
 function ym(iso) { return { y: +iso.slice(0, 4), m: +iso.slice(5, 7) - 1 }; }
 function renderSvc() {
   $("svc-list").innerHTML = PACKAGES.map((p) =>
-    `<button type="button" role="radio" aria-checked="${p.key === S.pkg}" class="svc-row" data-key="${p.key}"><span class="svc-name">${p.name}${p.tag ? `<span class="tag">${p.tag}</span>` : ""}</span><span class="svc-price">${p.price} lei</span><span class="svc-meta">${p.short}, ${p.min} min</span></button>`
+    `<button type="button" role="radio" aria-checked="${S.chosen && p.key === S.pkg}" class="svc-row" data-key="${p.key}"><span class="svc-name">${p.name}${p.tag ? `<span class="tag">${p.tag}</span>` : ""}</span><span class="svc-price">${p.price} lei</span><span class="svc-meta">${p.short}, ${p.min} min</span></button>`
   ).join("");
 }
 function renderCal() {
@@ -524,9 +525,9 @@ function renderHours() {
   $("hours-title").innerHTML = "Orele libere<small>" + esc(longDate(d.iso)) + "</small>";
   if (d.closed) { S.slot = null; box.innerHTML = `<p class="note">Salonul este închis în ziua aleasă.</p>`; renderConfirm(); return; }
   if (S.loading) { box.innerHTML = `<p class="note">Se încarcă orele libere...</p>`; renderConfirm(); return; }
-  const free = chainedSlots(d.iso, PKG[S.pkg].min, S.busy);
+  const free = chainedSlots(d.iso, durMin(), S.busy);
   if (!free.length) { S.slot = null; box.innerHTML = `<p class="note">Nu mai sunt ore libere în această zi pentru acest serviciu. Alege altă zi.</p>`; renderConfirm(); return; }
-  if (S.slot && free.indexOf(S.slot) < 0) S.slot = null;
+  if (S.slot && free.indexOf(S.slot) < 0) { S.slot = null; if (S.chosen) toast("Ora aleasă nu încape pentru acest serviciu. Alege altă oră."); }
   const sH = Math.floor(t2m(d.sched.start) / 60), eH = Math.ceil(t2m(d.sched.end) / 60), minStart = minutesNowIfToday(d.iso);
   let html = "";
   for (let h = sH; h < eH; h++) {
@@ -534,14 +535,14 @@ function renderHours() {
     const inner = list.length ? list.map((s) => `<button type="button" class="slot" data-t="${s}" aria-pressed="${s === S.slot}">${s}</button>`).join("") : `<em>${(h + 1) * 60 <= minStart ? "trecut" : "ocupat"}</em>`;
     html += `<div class="hr"><span class="hr-h">${String(h).padStart(2, "0")}</span><div class="hr-s">${inner}</div></div>`;
   }
-  box.innerHTML = html; renderConfirm();
+  box.innerHTML = (S.chosen ? "" : `<p class="note" style="margin-bottom:8px">Alege serviciul de mai sus. Orele se adaptează duratei lui.</p>`) + html; renderConfirm();
 }
 function renderConfirm() {
   const p = PKG[S.pkg], d = activeDay(), bar = $("confirm");
   bar.classList.toggle("show", S.tab === "book");
-  $("cf-title").textContent = p.name + ", " + p.price + " lei";
+  $("cf-title").textContent = S.chosen ? p.name + ", " + p.price + " lei" : "Alege serviciul";
   $("cf-sub").textContent = S.slot && !d.closed ? longDate(d.iso) + ", " + S.slot : "Alege ziua și ora";
-  $("cf-btn").disabled = S.submitting || d.closed || !S.slot;
+  $("cf-btn").disabled = S.submitting || d.closed || !S.slot || !S.chosen;
   $("cf-btn").textContent = S.submitting ? "Se trimite..." : "Confirmă";
 }
 
@@ -648,6 +649,7 @@ async function submitBooking() {
   if (S.submitting) return;
   const c = client(); if (!c) return toast("Sistemul de programări nu s-a încărcat.");
   const d = activeDay(), p = PKG[S.pkg];
+  if (!S.chosen) return toast("Alege mai întâi serviciul.");
   if (d.closed || !S.slot) return toast("Alege o zi deschisă și o oră liberă.");
   if (!isLogged()) { openAuth(); return toast("Intră în cont ca să confirmi programarea."); }
   const pr = S.profile || {}, u = S.session.user;
@@ -773,7 +775,7 @@ function init() {
     if (b.dataset.a === "bookings") loadAdminBookings();
     if (b.dataset.a === "breaks") loadAdminBreaks();
   }));
-  $("svc-list").addEventListener("click", (e) => { const b = e.target.closest("[data-key]"); if (!b) return; S.pkg = b.dataset.key; renderSvc(); loadBusy(); findNext(); });
+  $("svc-list").addEventListener("click", (e) => { const b = e.target.closest("[data-key]"); if (!b) return; S.pkg = b.dataset.key; S.chosen = true; renderSvc(); loadBusy(); findNext(); });
   $("cal").addEventListener("click", (e) => {
     const c = e.target.closest("[data-i]");
     if (c) { const d = DAYS[+c.dataset.i]; if (d && !d.closed) { S.day = d.index; S.slot = null; renderCal(); loadBusy(); } return; }
@@ -781,7 +783,8 @@ function init() {
     if (n) { let y = S.view.y, m = S.view.m + +n.dataset.d; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } S.view = { y, m }; renderCal(); }
   });
   $("slots").addEventListener("click", (e) => { const b = e.target.closest("[data-t]"); if (b) { S.slot = b.dataset.t; renderHours(); } });
-  $("next-btn").addEventListener("click", () => { if (!nextPick) return; S.day = nextPick.idx; S.slot = nextPick.time; S.view = null; switchTab("book"); });
+  $("next-btn").addEventListener("click", () => { if (!nextPick) return; S.day = nextPick.idx; S.slot = nextPick.time; S.view = null; switchTab("book"); if (!S.chosen) { toast("Alege serviciul ca să confirmi ora."); }
+    window.scrollTo(0, 0); });
   window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredInstall = e; });
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("./sw.js").catch(() => {});
   document.addEventListener("visibilitychange", () => {
