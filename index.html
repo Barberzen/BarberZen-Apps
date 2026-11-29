@@ -548,7 +548,7 @@ function renderConfirm() {
 
 /* ---------- randare cont ---------- */
 function cardCode() {
-  if (S.profile && S.profile.qr_token) return String(S.profile.qr_token);
+  if (S.profile && S.profile.card_number) return String(S.profile.card_number);
   return "";
 }
 function renderAccount() {
@@ -561,7 +561,7 @@ function renderAccount() {
   $("nav-admin").style.display = isAdmin() ? "grid" : "none";
   const sub = p && p.active_subscription ? p.active_subscription : "";
   const memberHtml = logged
-    ? `<div class="member"><span class="m-badge">${isAdmin() ? "ADMIN" : "MEMBRU"}</span><div class="m-brand">BarberZen</div><div class="m-name">${esc((p && p.full_name) || S.session.user.email || "Membru")}</div><div class="m-id">${esc(cardCode() || "Cardul se generează")}</div><div class="m-foot"><div><small>Puncte</small>${p ? (p.points || 0) : 0}</div><div><small>Vizite</small>${p ? (p.visits || 0) : 0}</div><div style="text-align:right"><small>Abonament</small>${sub ? "Activ" : "Fără"}</div></div></div>`
+    ? `<div class="member"><span class="m-badge">${isAdmin() ? "ADMIN" : "MEMBRU"}</span><div class="m-brand">BarberZen</div><div class="m-name">${esc((p && p.full_name) || S.session.user.email || "Membru")}</div><div class="m-id">${esc(cardCode() || "Număr în curs de generare")}</div><div class="m-foot"><div><small>Puncte</small>${p ? (p.points || 0) : 0}</div><div><small>Vizite</small>${p ? (p.visits || 0) : 0}</div><div style="text-align:right"><small>Abonament</small>${sub ? "Activ" : "Fără"}</div></div></div>`
     : `<div class="card"><h3>Cont BarberZen</h3><p>Intră în cont ca să faci programări rapid, să strângi puncte și să primești vouchere.</p><button class="btn foil" type="button" onclick="openAuth()">Intră sau creează cont</button></div>`;
   $("member-box").innerHTML = memberHtml;
   $("pass-box").innerHTML = logged ? memberHtml : `<div class="card"><p>Intră în cont ca să vezi cardul.</p><button class="btn foil" type="button" onclick="openAuth()">Intră în cont</button></div>`;
@@ -700,7 +700,7 @@ async function adminDeleteBooking(id) {
 }
 async function loadAdminClients() {
   const c = client(); if (!c || !isAdmin()) return;
-  const { data, error } = await c.from("profiles").select("id, full_name, role, qr_token, points, visits, active_subscription, subscription_until").order("created_at", { ascending: false });
+  const { data, error } = await c.from("profiles").select("id, full_name, role, qr_token, card_number, points, visits, active_subscription, subscription_until").order("created_at", { ascending: false });
   if (error) return toast(error.message);
   S.clients = data || [];
   const sel = $("admin-client"), prev = sel.value;
@@ -712,7 +712,7 @@ function onAdminClient() {
   const x = S.clients.find((q) => q.id === $("admin-client").value), box = $("admin-client-info");
   if (!x) { box.style.display = "none"; return; }
   box.style.display = "block";
-  box.innerHTML = `<div class="row2"><span>Cod card</span><strong>${esc(x.qr_token || "-")}</strong></div><div class="row2"><span>Abonament</span><strong>${esc(x.active_subscription || "Fără abonament")}</strong></div>${x.subscription_until ? `<div class="row2"><span>Valabil până la</span><strong>${esc(new Date(x.subscription_until).toLocaleDateString("ro-RO"))}</strong></div>` : ""}`;
+  box.innerHTML = `<div class="row2"><span>Număr card</span><strong>${esc(x.card_number || "-")}</strong></div><div class="row2"><span>Abonament</span><strong>${esc(x.active_subscription || "Fără abonament")}</strong></div>${x.subscription_until ? `<div class="row2"><span>Valabil până la</span><strong>${esc(new Date(x.subscription_until).toLocaleDateString("ro-RO"))}</strong></div>` : ""}`;
 }
 async function adminMarkVisit() {
   const c = client(), x = S.clients.find((q) => q.id === $("admin-client").value);
