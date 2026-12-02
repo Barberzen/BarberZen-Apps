@@ -690,9 +690,13 @@ function localIso(d) { return isoLocal(d); }
 async function loadAdminBookings() {
   const c = client(); if (!c || !isAdmin()) return;
   const box = $("admin-bookings");
-  const { data, error } = await c.from("bookings").select("id, booking_date, booking_time, duration_min, client_name, client_phone, package_name, price, source, status")
+  try { await c.rpc("bz_award_past_bookings"); } catch (_e) { /* puncte automate pentru programările terminate */ }
+  const { data: all, error } = await c.from("bookings").select("id, booking_date, booking_time, duration_min, client_name, client_phone, package_name, price, source, status")
     .gte("booking_date", localIso(new Date())).neq("status", "cancelled").order("booking_date", { ascending: true }).order("booking_time", { ascending: true }).limit(150);
   if (error) { box.innerHTML = `<p class="note" style="margin-top:14px">Programările nu pot fi citite: ${esc(error.message)}</p>`; return; }
+  // programările de azi al căror interval s-a terminat nu mai apar în listă
+  const nowIso = localIso(new Date()), nowMin = new Date().getHours() * 60 + new Date().getMinutes();
+  const data = (all || []).filter((b) => b.booking_date !== nowIso || t2m(b.booking_time) + (parseInt(b.duration_min, 10) || 30) > nowMin);
   let last = "";
   box.innerHTML = (data || []).length ? data.map((b) => {
     const s = t2m(b.booking_time), range = m2t(s) + "–" + m2t(s + (parseInt(b.duration_min, 10) || 30));
