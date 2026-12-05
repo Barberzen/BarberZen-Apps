@@ -160,6 +160,14 @@
     .apane.on { display: block; }
     .day-h { margin: 22px 0 8px; font-family: var(--serif); font-weight: 500; font-size: 20px; color: var(--gold-hi); text-transform: capitalize; }
     .item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--rule-soft); border-radius: 6px; background: var(--coal); margin-bottom: 8px; }
+    .item .acts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; flex: none; }
+    .mv { margin: -4px 0 8px; padding: 14px; border: 1px solid var(--gold); border-radius: 6px; background: var(--coal-2); }
+    .mv[hidden] { display: none; }
+    .mv .in { min-width: 0; padding: 0 10px; }
+    .mv .mv-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .mv label span { display: block; font-size: 13px; font-weight: 700; margin: 0 0 4px; }
+    .mv .mv-btns { display: flex; gap: 8px; }
+    .mv .mv-btns .btn { flex: 1; }
     .item .t { font-weight: 700; }
     .item .m { color: var(--muted); font-size: 14px; }
     .item a { color: var(--gold-hi); }
@@ -702,8 +710,24 @@ async function loadAdminBookings() {
     const s = t2m(b.booking_time), range = m2t(s) + "–" + m2t(s + (parseInt(b.duration_min, 10) || 30));
     const head = b.booking_date !== last ? `<div class="day-h">${esc(longDate(b.booking_date))}</div>` : ""; last = b.booking_date;
     const ph = b.client_phone ? ` · <a href="tel:${esc(b.client_phone)}">${esc(b.client_phone)}</a>` : "";
-    return head + `<div class="item"><div><div class="t">${esc(range)} · ${esc(b.client_name || "Client")}</div><div class="m">${esc(b.package_name || "")}${b.price ? " · " + esc(b.price) + " lei" : ""}${b.source ? " · " + esc(b.source) : ""}${ph}</div></div><button class="btn sm danger" type="button" data-id="${esc(b.id)}" onclick="adminDeleteBooking(this.dataset.id)">Șterge</button></div>`;
+    return head + `<div class="item"><div><div class="t">${esc(range)} · ${esc(b.client_name || "Client")}</div><div class="m">${esc(b.package_name || "")}${b.price ? " · " + esc(b.price) + " lei" : ""}${b.source ? " · " + esc(b.source) : ""}${ph}</div></div><div class="acts"><button class="btn sm" type="button" data-id="${esc(b.id)}" onclick="adminMoveOpen(this.dataset.id)">Mută</button><button class="btn sm danger" type="button" data-id="${esc(b.id)}" onclick="adminDeleteBooking(this.dataset.id)">Șterge</button></div></div>
+      <div class="mv" id="mv-${esc(b.id)}" hidden><div class="mv-row"><label><span>Data nouă</span><input class="in" type="date" id="mvd-${esc(b.id)}" value="${esc(b.booking_date)}" min="${esc(nowIso)}"></label><label><span>Ora nouă</span><input class="in" type="time" id="mvt-${esc(b.id)}" value="${esc(String(b.booking_time).slice(0, 5))}" step="300"></label></div><div class="mv-btns"><button class="btn foil sm" type="button" data-id="${esc(b.id)}" onclick="adminMoveSave(this.dataset.id)">Salvează</button><button class="btn sm" type="button" data-id="${esc(b.id)}" onclick="adminMoveOpen(this.dataset.id)">Renunță</button></div></div>`;
   }).join("") : `<p class="note" style="margin-top:14px">Nu există programări viitoare.</p>`;
+}
+function adminMoveOpen(id) {
+  const f = $("mv-" + id); if (!f) return;
+  document.querySelectorAll(".mv").forEach((x) => { if (x !== f) x.hidden = true; });
+  f.hidden = !f.hidden;
+}
+async function adminMoveSave(id) {
+  const c = client(); if (!c || !id) return;
+  const d = $("mvd-" + id).value, t = $("mvt-" + id).value;
+  if (!d || !t) return toast("Alege data și ora.");
+  const { error } = await c.rpc("admin_move_booking", { p_id: String(id), p_date: d, p_time: t });
+  if (error) return toast(error.message);
+  toast("Programare mutată. Calendarul se actualizează în câteva secunde.");
+  Object.keys(cache).forEach((k) => { cache[k] = null; });
+  await loadAdminBookings(); findNext();
 }
 async function adminDeleteBooking(id) {
   const c = client(); if (!c || !id) return;
